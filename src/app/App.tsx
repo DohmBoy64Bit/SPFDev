@@ -81,8 +81,10 @@ if (assets.skipped) setStatus(`loaded ${assets.models.length} models; skipped ${
     }
     const resize = () => rendererRef.current?.resize();
     window.addEventListener('resize', resize);
+const resizeObserver = new ResizeObserver(resize);
+resizeObserver.observe(canvasRef.current.parentElement ?? canvasRef.current);
     resize();
-    return () => window.removeEventListener('resize', resize);
+return () => { window.removeEventListener('resize', resize); resizeObserver.disconnect(); };
   }, []);
 
   useEffect(() => {

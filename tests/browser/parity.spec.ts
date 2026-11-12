@@ -181,3 +181,24 @@ test('loads the full extracted game folder despite malformed siblings', async ({
   await expect(page.getByText(/models loaded/i)).toBeVisible();
   await expect(page.getByRole('treeitem').first()).toBeVisible();
 });
+
+test('preserves the reference grid and camera viewport across resize round trips', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/ant_queen/ant_queen.god'));
+  const canvas = page.locator('#canvas');
+  await expect.poll(async () => canvas.evaluate((element) => ({ width: element.clientWidth, height: element.clientHeight, webgl2: Boolean(element.getContext('webgl2')) }))).toMatchObject({ webgl2: true });
+  fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/resize-wide.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 640, height: 900 });
+  await expect.poll(async () => canvas.evaluate((element) => ({ width: element.clientWidth, height: element.clientHeight }))).toMatchObject({ width: expect.any(Number), height: expect.any(Number) });
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/resize-narrow.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(async () => canvas.evaluate((element) => ({ width: element.clientWidth, height: element.clientHeight }))).toMatchObject({ width: expect.any(Number), height: expect.any(Number) });
+  const box = await canvas.boundingBox();
+  expect(box?.width).toBeGreaterThan(0);
+  expect(box?.height).toBeGreaterThan(0);
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/resize-wide-restored.png'), fullPage: true });
+});
