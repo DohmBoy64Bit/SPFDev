@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta property="og:title" content="Pandemic Model Viewer">
+    <meta property="og:description" content="Pandemic Studios model viewer - Dark Reign 2 / Army Men RTS .god skinned meshes, animations and textures in the browser">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="/_vendor/yourmomlol.com/amrts/modelviewer/modelviewer_static/modelviewer.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pandemic Model Viewer</title>
+    <link rel="stylesheet" href="/amrts/modelviewer/modelviewer_static/modelviewer.css">
+</head>
+<body>
+    <div id="layout">
+        <div id="head">
+            <h1>Pandemic Model Viewer <span>(.god)</span></h1>
+            <div id="model-label">no model loaded</div>
+            <div id="info">drop a .god file to begin</div>
+        </div>
+
+        <div id="left" class="panel">
+            <div class="section">View</div>
+            <div class="row">
+                <button id="btn-wire" class="toggle">Wireframe</button>
+            </div>
+            <div class="row">
+                <button id="btn-tex" class="toggle">Textures</button>
+            </div>
+            <div class="row">
+                <button id="btn-light" class="toggle">Lighting</button>
+            </div>
+
+            <div class="section">Playback</div>
+            <div class="row">
+                <button id="btn-play" class="toggle">Play / Pause</button>
+            </div>
+            <div class="row">
+                <button id="btn-speed" class="toggle">1x</button>
+                <button id="btn-reset" class="toggle">Reset view</button>
+            </div>
+
+            <div class="section">Animation <span id="cycle-count"></span></div>
+            <div id="cycles"></div>
+        </div>
+
+        <div id="view" class="panel">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div id="right" class="panel">
+            <div class="section">Models</div>
+            <div id="path">no folder loaded</div>
+            <div class="row">
+                <label class="filebtn" for="folder-input">Load folder...</label>
+                <label class="filebtn" for="file-input">File...</label>
+            </div>
+            <input type="file" id="folder-input" webkitdirectory directory multiple>
+            <input type="file" id="file-input" accept=".god,.tga,.bmp,.x,.x-e" multiple>
+            <div id="tree"></div>
+        </div>
+
+        <div id="foot">
+            <div class="footrow">
+                <span id="frame-label">no animation</span>
+                <span id="status"></span>
+            </div>
+            <input type="range" id="timeline" min="0" max="0" step="0.01" value="0">
+            <div class="footrow">
+                <span id="tex-hint">textures: none</span>
+                <span class="hint">drag orbit &middot; right drag pan &middot; wheel zoom &middot; [W] wire [T] tex [K] light [SPACE] play [N/P] anim [0] reset</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="/amrts/modelviewer/modelviewer_static/modelviewer.js"></script>
+</body>
+</html>

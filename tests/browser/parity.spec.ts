@@ -75,6 +75,24 @@ test('plays and scrubs an animated fixture when cycles are present', async ({ pa
   await expect(page.getByRole('button', { name: /Play \/ Pause/ })).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('loads the ant queen animated fixture and captures its controls', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles([
+    path.resolve('Resource/Models/ant_queen/ant_queen.god'),
+    path.resolve('Resource/Models/ant_queen/ant_queen1.tga'),
+    path.resolve('Resource/Models/ant_queen/ant_queen2.tga'),
+  ]);
+  await expect(page.locator('#info')).toContainText('2 anims');
+  await expect(page.getByRole('button', { name: 'move' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'default' })).toBeVisible();
+  await expect(page.getByText(/textures: ant_queen/i)).toBeVisible();
+  await page.getByRole('button', { name: 'move' }).click();
+  await page.getByRole('button', { name: 'Wireframe' }).click();
+  await page.getByRole('button', { name: 'Lighting' }).click();
+  fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/ant-queen-animation-options.png'), fullPage: true });
+});
+
 test('ingests a GOD model through the drag-and-drop path', async ({ page }) => {
   await page.goto('/');
   const modelBytes = fs.readFileSync(path.resolve('Resource/Models/army_riff/army_riff.god')).toString('base64');
