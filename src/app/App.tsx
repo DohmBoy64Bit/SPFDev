@@ -197,9 +197,9 @@ applyAssets(assets);
   return (
     <main className="app-shell" aria-labelledby="app-title">
       <header className="app-header">
-<div className="header-brand"><span className="header-kicker">SPF / OPERATIONS TABLE</span><h1 id="app-title">Sarge&apos;s Plastic Forge <span>(.god)</span></h1></div>
+<div className="header-brand"><span className="header-kicker">SPF / OPERATIONS TABLE</span><h1 id="app-title">Sarge&apos;s Plastic Forge</h1></div>
         <p id="model-label">{label}</p>
-        <p id="info">{model ? `MeshRoot ${model.version}.0   ${model.numVerts} verts   ${model.numFaces} faces   ${model.buckys.length} buckets   ${model.anims.length} anims` : 'drop a .god file to begin'}</p>
+<p className="header-model-count">{loadedModels.length ? loadedModels.length + (loadedModels.length === 1 ? ' model loaded' : ' models loaded') : 'no models loaded'}</p>
 </header>
       <aside className="app-panel app-panel--left" aria-label="View and playback controls">
 <div className="panel-title"><span className="panel-index">01</span><h2>Orders</h2></div>
@@ -220,8 +220,10 @@ applyAssets(assets);
       </section>
       <aside className="app-panel app-panel--right" aria-label="Loaded models">
 <div className="panel-title"><span className="panel-index">02</span><h2>Asset intelligence</h2></div>
-<p className="model-path">{label}</p><p className="model-count">{loadedModels.length ? `${loadedModels.length} model${loadedModels.length === 1 ? '' : 's'} loaded` : 'no folder loaded'}</p>
-<div className="asset-readout"><span>FORMAT</span><strong>{model ? '.GOD' : '—'}</strong><span>TEXTURES</span><strong>{textureHint.replace('textures: ', '')}</strong><span>ANIMATION</span><strong>see timeline</strong></div>
+<p className="model-path">{label}</p>
+<p className="asset-meta">{model ? 'MeshRoot ' + model.version + '.0 ' + model.numVerts + ' verts ' + model.numFaces + ' faces ' + model.buckys.length + ' buckets ' + model.anims.length + ' anims' : 'drop a .god file to begin'}</p>
+<section className="asset-section" aria-labelledby="textures-title"><h3 id="textures-title">Textures</h3><div className="asset-list" role="listbox" aria-label="Loaded textures">{textureHint.replace('textures: ', '').split(', ').filter(Boolean).map((texture) => <div className="asset-list-row" role="option" key={texture}>{texture}</div>)}{!model && <div className="asset-list-empty">none loaded</div>}</div></section>
+<section className="asset-section asset-section--animation" aria-labelledby="animation-title"><h3 id="animation-title">Animation clips</h3><p>{model?.anims.length ?? 0} available · use the Orders rail to select a clip</p></section>
 <ModelTree models={loadedModels} selectedPath={selectedPath} onSelect={activateModel} />
       </aside>
       <footer className="app-footer">
