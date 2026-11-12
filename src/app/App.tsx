@@ -197,16 +197,18 @@ applyAssets(assets);
   return (
     <main className="app-shell" aria-labelledby="app-title">
       <header className="app-header">
-        <h1 id="app-title">Sarge&apos;s Plastic Forge <span>(.god)</span></h1>
+<div className="header-brand"><span className="header-kicker">SPF / OPERATIONS TABLE</span><h1 id="app-title">Sarge&apos;s Plastic Forge <span>(.god)</span></h1></div>
         <p id="model-label">{label}</p>
         <p id="info">{model ? `MeshRoot ${model.version}.0   ${model.numVerts} verts   ${model.numFaces} faces   ${model.buckys.length} buckets   ${model.anims.length} anims` : 'drop a .god file to begin'}</p>
-      </header>
+</header>
       <aside className="app-panel app-panel--left" aria-label="View and playback controls">
-        <h2>View</h2>
+<div className="panel-title"><span className="panel-index">01</span><h2>Orders</h2></div>
+<div className="file-actions file-actions--orders"><label className="file-button" htmlFor="folder-input">Load folder...</label><label className="file-button" htmlFor="file-input">File...</label><input id="file-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} /><input id="folder-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} ref={(element) => element?.setAttribute('webkitdirectory', '')} /></div>
+<h2>View controls</h2>
         <div className="control-row"><button className="toggle" type="button" aria-pressed={options.wire} onClick={() => toggle('wire')}>Wireframe</button></div>
         <div className="control-row"><button className="toggle" type="button" aria-pressed={options.textured} onClick={() => toggle('textured')}>Textures</button></div>
         <div className="control-row"><button className="toggle" type="button" aria-pressed={options.light} onClick={() => toggle('light')}>Lighting</button></div>
-        <h2>Playback</h2>
+<h2>Playback controls</h2>
         <div className="control-row"><button className="toggle" type="button" aria-pressed={playing} onClick={() => setPlaying((value) => !value)}>Play / Pause</button></div>
         <div className="control-row control-row--split"><button type="button" onClick={() => setSpeed((value) => ({ 0.25: 0.5, 0.5: 1, 1: 2, 2: 4, 4: 0.25 }[value] ?? 1))}>{speed}x</button><button type="button" onClick={resetCamera}>Reset view</button></div>
         <h2>Animation {model?.anims.length ? `${cycleIndex + 1} / ${model.anims.length}` : ''}</h2>
@@ -217,9 +219,9 @@ applyAssets(assets);
         {!model && <div className="viewport-placeholder">Awaiting model deployment</div>}
       </section>
       <aside className="app-panel app-panel--right" aria-label="Loaded models">
-        <h2>Models</h2>
+<div className="panel-title"><span className="panel-index">02</span><h2>Asset intelligence</h2></div>
 <p className="model-path">{label}</p><p className="model-count">{loadedModels.length ? `${loadedModels.length} model${loadedModels.length === 1 ? '' : 's'} loaded` : 'no folder loaded'}</p>
-        <div className="file-actions"><label className="file-button" htmlFor="folder-input">Load folder...</label><label className="file-button" htmlFor="file-input">File...</label><input id="file-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} /><input id="folder-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} ref={(element) => element?.setAttribute('webkitdirectory', '')} /></div>
+<div className="asset-readout"><span>FORMAT</span><strong>{model ? '.GOD' : '—'}</strong><span>TEXTURES</span><strong>{textureHint.replace('textures: ', '')}</strong><span>ANIMATION</span><strong>see timeline</strong></div>
 <ModelTree models={loadedModels} selectedPath={selectedPath} onSelect={activateModel} />
       </aside>
       <footer className="app-footer">
