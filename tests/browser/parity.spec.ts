@@ -101,6 +101,8 @@ await expect(boot.locator('.boot-signal')).toHaveCount(0);
 await expect(boot.locator('.boot-blip').first()).toHaveCSS('animation-name', 'boot-blip-patrol');
 await expect(boot.locator('.boot-blip').first()).toHaveCSS('animation-timing-function', 'linear');
 await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/army_riff/army_riff.god'));
+await expect(page.locator('.header-linked')).toContainText('LINK ESTABLISHED');
+await expect(page.locator('.header-asset-count')).toContainText('1 ASSETS LOADED');
 await expect(boot).toHaveCount(0);
 });
 test('plays and scrubs an animated fixture when cycles are present', async ({ page }) => {

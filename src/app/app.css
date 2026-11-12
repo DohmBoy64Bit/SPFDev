@@ -62,8 +62,10 @@ button { cursor: pointer; }
 #info { color: #95a58e; font-size: 0.78rem; white-space: nowrap; }
 .app-header #info { display: none; }
 .header-model-count { flex: 1; margin: 0; color: var(--text-muted); font-size: 0.74rem; text-align: right; white-space: nowrap; }
-.header-waiting { color: var(--accent-olive); letter-spacing: 0.12em; }
+.header-waiting { color: var(--accent-olive); font-size: 0.62rem; letter-spacing: 0.12em; }
 .header-waiting-pulse { display: inline-block; min-width: 1.4em; color: var(--accent-signal); letter-spacing: 0.16em; text-align: left; animation: header-signal-pulse 1.6s steps(4, end) infinite; }
+.header-linked { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-olive); font-size: 0.62rem; letter-spacing: 0.12em; }
+.header-asset-count { color: var(--text-muted); }
 @keyframes header-signal-pulse { 0%, 20% { opacity: .25; } 45%, 70% { opacity: 1; } 100% { opacity: .25; } }
 .app-panel { min-height: 0; padding: 12px; }
 .app-panel--left { grid-area: left; display: flex; flex-direction: column; overflow-y: auto; }

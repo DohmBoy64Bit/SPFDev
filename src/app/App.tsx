@@ -44,6 +44,7 @@ export function App() {
   const [model, setModel] = useState<Model | null>(null);
 const [loadedModels, setLoadedModels] = useState<LoadedModel[]>([]);
 const [assetsLoaded, setAssetsLoaded] = useState(false);
+const [displayedAssetCount, setDisplayedAssetCount] = useState(0);
 const [selectedPath, setSelectedPath] = useState('');
 const [status, setStatus] = useState('');
   const [textureHint, setTextureHint] = useState('textures: none');
@@ -95,6 +96,19 @@ packsRef.current = assets.packs;
 activateModel(selected);
 if (assets.skipped) setStatus(`loaded ${assets.models.length} models; skipped ${assets.skipped} invalid file${assets.skipped === 1 ? '' : 's'}`);
 };
+useEffect(() => {
+const target = loadedModels.length;
+if (!target) return;
+let frame = 0;
+const started = performance.now();
+const animateCount = (now: number) => {
+const progress = Math.min(1, (now - started) / 700);
+setDisplayedAssetCount(Math.floor(target * (1 - (1 - progress) ** 3)));
+if (progress < 1) frame = requestAnimationFrame(animateCount);
+};
+frame = requestAnimationFrame(animateCount);
+return () => cancelAnimationFrame(frame);
+}, [loadedModels.length]);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -222,7 +236,7 @@ applyAssets(assets);
 <main className={`app-shell${assetsLoaded ? ' app-shell--assets-loaded' : ''}`} aria-labelledby="app-title">
       <header className="app-header">
 <div className="header-brand"><span className="header-kicker">SPF / OPERATIONS TABLE</span><h1 id="app-title">Sarge&apos;s Plastic Forge</h1></div>
-<p className="header-model-count">{loadedModels.length ? loadedModels.length + (loadedModels.length === 1 ? ' model loaded' : ' models loaded') : <span className="header-waiting">AWAITING SIGNAL LINK <span className="header-waiting-pulse" aria-hidden="true">•••</span></span>}</p>
+<p className="header-model-count">{loadedModels.length ? <span className="header-linked"><span>LINK ESTABLISHED</span><span className="header-asset-count">{displayedAssetCount} ASSETS LOADED</span></span> : <span className="header-waiting">AWAITING SIGNAL LINK <span className="header-waiting-pulse" aria-hidden="true">•••</span></span>}</p>
 </header>
       <aside className="app-panel app-panel--left" aria-label="View and playback controls">
 <div className="panel-title"><span className="panel-index">01</span><h2>Orders</h2></div>
