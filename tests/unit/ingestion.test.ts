@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { firstModel, ingestFiles } from '../../src/application/ingestion';
+import { firstModel, ingestFiles, loadStatus } from '../../src/application/ingestion';
 import { packExtract, parsePack } from '../../src/formats/reference';
 
 function fixture(path: string, type: string) {
@@ -52,7 +52,15 @@ describe('asset ingestion', () => {
     expect(assets.packs).toHaveLength(1);
     expect(assets.models).toHaveLength(0);
     expect(assets.skipped).toBe(1);
+		expect(loadStatus(assets)).toBe('added 1 pack(s) for texture lookup');
   });
+	it('loads the installed Army Men RTS base pack and embedded GOD models', async () => {
+		const archiveBytes = await readFile('C:/Program Files (x86)/Steam/steamapps/common/Army Men RTS/base.x');
+		const assets = await ingestFiles([new File([archiveBytes], 'base.x')]);
+		expect(assets.packs).toHaveLength(1);
+		expect(assets.models.length).toBeGreaterThan(0);
+		expect(assets.models.some((item) => item.path.includes('grunt_chunk1.god'))).toBe(true);
+	});
   it('keeps valid models when a folder contains malformed GOD files', async () => {
     const modelBytes = await readFile('Resource/Models/army_riff/army_riff.god');
     const valid = new File([modelBytes], 'valid.god');

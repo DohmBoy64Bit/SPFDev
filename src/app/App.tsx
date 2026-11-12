@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import type { AnimationCycle, Model } from '../domain/model';
-import { ingestFiles, firstModel } from '../application/ingestion';
+import { ingestFiles, firstModel, loadStatus } from '../application/ingestion';
 import type { LoadedModel } from '../application/ingestion';
 import { decodeImage, packExtract } from '../formats/reference';
 import { bindBounds, buildBatches, buildMatrices, skinBatches, Renderer } from '../rendering/reference';
@@ -86,10 +86,10 @@ setStatus(`loaded ${selected.path}`);
 };
 const applyAssets = (assets: Awaited<ReturnType<typeof ingestFiles>>) => {
 const selected = firstModel(assets);
-if (!selected) { setStatus('no .god models found'); return; }
 setLoadedModels(assets.models);
 texturesRef.current = assets.textures;
 packsRef.current = assets.packs;
+ if (!selected) { setStatus(loadStatus(assets)); return; }
 activateModel(selected);
 if (assets.skipped) setStatus(`loaded ${assets.models.length} models; skipped ${assets.skipped} invalid file${assets.skipped === 1 ? '' : 's'}`);
 };

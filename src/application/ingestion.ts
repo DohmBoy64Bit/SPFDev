@@ -14,6 +14,12 @@ export interface IngestedAssets {
   packs: Pack[];
   skipped: number;
 }
+export function loadStatus(assets: IngestedAssets): string {
+if (assets.models.length) return `loaded ${assets.models.length} model${assets.models.length === 1 ? '' : 's'}`;
+if (assets.packs.length) return `added ${assets.packs.length} pack(s) for texture lookup`;
+if (assets.textures.size) return `loaded ${assets.textures.size} texture${assets.textures.size === 1 ? '' : 's'}`;
+return 'no .god models found';
+}
 
 function stemOf(path: string) {
   const base = path.replace(/\\/g, '/').split('/').pop() ?? path;
@@ -45,7 +51,8 @@ const assets: IngestedAssets = { models: [], textures: new Map(), packs: [], ski
           if (!modelBytes) continue;
           try {
             const modelFile = new File([modelBytes], entry.name, { type: 'application/octet-stream' });
-            assets.models.push({ path: path + '/' + entry.name, file: modelFile, model: parseGod(modelBytes.buffer) as unknown as Model });
+          const modelBuffer = modelBytes.buffer.slice(modelBytes.byteOffset, modelBytes.byteOffset + modelBytes.byteLength);
+          assets.models.push({ path: path + '/' + entry.name, file: modelFile, model: parseGod(modelBuffer) as unknown as Model });
           } catch {
             assets.skipped += 1;
           }
