@@ -79,6 +79,16 @@ test('keeps the shell usable at a narrow viewport', async ({ page }) => {
   await page.screenshot({ path: path.resolve('artifacts/screenshots/model-viewer-mobile-shell.png'), fullPage: true });
 });
 
+test('opens themed help and console modals from Orders', async ({ page }) => {
+await page.goto('/');
+await page.getByRole('button', { name: 'Help' }).click();
+await expect(page.getByRole('dialog', { name: 'Field manual' })).toContainText('Keyboard controls');
+await expect(page.getByLabel('Loading assets guide')).toContainText('Load folder');
+await page.keyboard.press('Escape');
+await expect(page.getByRole('dialog')).toHaveCount(0);
+await page.getByRole('button', { name: 'Console' }).click();
+await expect(page.getByRole('dialog', { name: 'System console' })).toContainText('SYSTEM READY');
+});
 test('reveals asset intelligence after assets load', async ({ page }) => {
 await page.goto('/');
 const panel = page.getByRole('complementary', { name: 'Asset intelligence' });

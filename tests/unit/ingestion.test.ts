@@ -52,6 +52,7 @@ describe('asset ingestion', () => {
     expect(assets.packs).toHaveLength(1);
     expect(assets.models).toHaveLength(0);
     expect(assets.skipped).toBe(1);
+    expect(assets.skippedFiles).toEqual(['embedded/inside.god']);
 		expect(loadStatus(assets)).toBe('added 1 pack(s) for texture lookup');
   });
 	it('loads the installed Army Men RTS base pack and embedded GOD models', async () => {
@@ -68,5 +69,6 @@ describe('asset ingestion', () => {
     const assets = await ingestFiles([valid, invalid]);
     expect(assets.models).toHaveLength(1);
     expect(assets.skipped).toBe(1);
+    expect(assets.skippedFiles).toEqual(['broken.god']);
   });
 });

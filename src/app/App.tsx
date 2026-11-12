@@ -8,6 +8,8 @@ import { bindBounds, buildBatches, buildMatrices, skinBatches, Renderer } from '
 import { ModelTree } from '../ui/models/ModelTree';
 
 type RenderOptions = { wire: boolean; textured: boolean; light: boolean };
+type LogLevel = 'info' | 'warn' | 'error';
+type LogEntry = { time: string; level: LogLevel; message: string };
 async function collectDroppedFiles(event: DragEvent): Promise<File[]> {
   const items = event.dataTransfer?.items;
   if (!items?.length || typeof items[0].webkitGetAsEntry !== 'function') return Array.from(event.dataTransfer?.files ?? []);
@@ -45,6 +47,10 @@ export function App() {
 const [loadedModels, setLoadedModels] = useState<LoadedModel[]>([]);
 const [assetsLoaded, setAssetsLoaded] = useState(false);
 const [displayedAssetCount, setDisplayedAssetCount] = useState(0);
+const [consoleLog, setConsoleLog] = useState<LogEntry[]>([{ time: '00:00:00', level: 'info', message: 'SYSTEM READY · awaiting input' }]);
+const logEvent = (message: string, level: LogLevel = 'info') => { const time = new Date().toLocaleTimeString([], { hour12: false }); setConsoleLog((entries) => [...entries.slice(-99), { time, level, message }]); };
+const reportStatus = (message: string, level: LogLevel = 'info') => { setStatus(message); logEvent(message, level); };
+const [openModal, setOpenModal] = useState<'help' | 'console' | null>(null);
 const [selectedPath, setSelectedPath] = useState('');
 const [status, setStatus] = useState('');
   const [textureHint, setTextureHint] = useState('textures: none');
@@ -84,7 +90,7 @@ const image = bytes ? decodeImage(bucket.tex0, bytes) : null;
 if (image) { rendererRef.current.setTexture(key, image); uploadedTextures.add(key); }
 }
 setTextureHint(uploadedTextures.size ? `textures: ${[...uploadedTextures].join(', ')}` : 'textures: none');
-setStatus(`loaded ${selected.path}`);
+reportStatus(`loaded ${selected.path}`);
 };
 const applyAssets = (assets: Awaited<ReturnType<typeof ingestFiles>>) => {
 const selected = firstModel(assets);
@@ -92,9 +98,11 @@ setAssetsLoaded(assets.models.length > 0 || assets.textures.size > 0 || assets.p
 setLoadedModels(assets.models);
 texturesRef.current = assets.textures;
 packsRef.current = assets.packs;
- if (!selected) { setStatus(loadStatus(assets)); return; }
+const skippedDetail = assets.skipped ? `; skipped ${assets.skipped} invalid file${assets.skipped === 1 ? '' : 's'}: ${assets.skippedFiles.join(', ')}` : '';
+ if (!selected) { reportStatus(`${loadStatus(assets)}${skippedDetail}`, assets.skipped ? 'warn' : 'info'); return; }
 activateModel(selected);
-if (assets.skipped) setStatus(`loaded ${assets.models.length} models; skipped ${assets.skipped} invalid file${assets.skipped === 1 ? '' : 's'}`);
+if (assets.skipped) reportStatus(`loaded ${assets.models.length} models${skippedDetail}`, 'warn');
+else logEvent(`ingested ${assets.models.length} model${assets.models.length === 1 ? '' : 's'}`);
 };
 useEffect(() => {
 const target = loadedModels.length;
@@ -109,13 +117,20 @@ if (progress < 1) frame = window.setTimeout(animateCount, 16);
 frame = window.setTimeout(animateCount, 0);
 return () => window.clearTimeout(frame);
 }, [loadedModels.length]);
+useEffect(() => {
+const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpenModal(null); };
+window.addEventListener('keydown', closeOnEscape);
+return () => window.removeEventListener('keydown', closeOnEscape);
+}, []);
 
   useEffect(() => {
     if (!canvasRef.current) return;
     try {
       rendererRef.current = new Renderer(canvasRef.current);
     } catch (error) {
-      console.warn(error instanceof Error ? error.message : 'WebGL2 is unavailable');
+      const message = error instanceof Error ? error.message : 'WebGL2 is unavailable';
+      console.warn(message);
+      window.setTimeout(() => logEvent(message, 'error'), 0);
       return;
     }
     const resize = () => rendererRef.current?.resize();
@@ -129,7 +144,7 @@ return () => { window.removeEventListener('resize', resize); resizeObserver.disc
   useEffect(() => {
     const over = (event: DragEvent) => { event.preventDefault(); document.body.classList.add('dragging'); };
     const leave = (event: DragEvent) => { event.preventDefault(); if (event.target === document.body) document.body.classList.remove('dragging'); };
-const drop = async (event: DragEvent) => { event.preventDefault(); document.body.classList.remove('dragging'); const files = await collectDroppedFiles(event); if (files.length) await ingestFiles(files).then(applyAssets).catch((error: unknown) => setStatus(`error: ${error instanceof Error ? error.message : 'could not read dropped files'}`)); };
+const drop = async (event: DragEvent) => { event.preventDefault(); document.body.classList.remove('dragging'); const files = await collectDroppedFiles(event); if (files.length) await ingestFiles(files).then(applyAssets).catch((error: unknown) => reportStatus(`error: ${error instanceof Error ? error.message : 'could not read dropped files'}`, 'error')); };
     document.addEventListener('dragover', over);
     document.addEventListener('dragleave', leave);
     document.addEventListener('drop', drop);
@@ -227,7 +242,7 @@ renderer.draw(skinned, cameraRef.current, options);
 const assets = await ingestFiles(files);
 applyAssets(assets);
     } catch (error) {
-      setStatus(`error: ${error instanceof Error ? error.message : 'could not read model'}`);
+      reportStatus(`error: ${error instanceof Error ? error.message : 'could not read model'}`, 'error');
     }
   };
 
@@ -240,7 +255,8 @@ applyAssets(assets);
 </header>
       <aside className="app-panel app-panel--left" aria-label="View and playback controls">
 <div className="panel-title"><span className="panel-index">01</span><h2>Orders</h2></div>
-<div className="file-actions file-actions--orders"><label className="file-button file-button--icon" htmlFor="folder-input" title="Load folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M3 10h18"/></svg><span className="sr-only">Load folder...</span></label><label className="file-button file-button--icon" htmlFor="file-input" title="Load file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg><span className="sr-only">File...</span></label><input id="file-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} /><input id="folder-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} ref={(element) => element?.setAttribute('webkitdirectory', '')} /></div>
+<div className="file-actions file-actions--orders"><label className="file-button file-button--icon" htmlFor="folder-input" title="Load folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M3 10h18"/></svg><span className="sr-only">Load folder...</span></label><label className="file-button file-button--icon" htmlFor="file-input" title="Load file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2.5 2.5 0 0 0-2 2.5v15A2.5 2.5 0 0 0 4.5 21h13a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg><span className="sr-only">File...</span></label><input id="file-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} /><input id="folder-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} ref={(element) => element?.setAttribute('webkitdirectory', '')} /></div>
+<div className="utility-actions"><button className="button--icon" type="button" title="Help" aria-label="Help" onClick={() => setOpenModal('help')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.2 1.6c-.9.8-1.9 1.2-1.9 2.7M12 17h.01"/></svg></button><button className="button--icon" type="button" title="Console" aria-label="Console" onClick={() => setOpenModal('console')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 5-5-5-5M12 19h8"/></svg></button></div>
 <h2>View controls</h2>
         <div className="control-row"><button className="toggle toggle--icon" type="button" aria-pressed={options.wire} title="Wireframe" onClick={() => toggle('wire')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 12h16M12 4v16"/></svg><span className="sr-only">Wireframe</span></button></div>
         <div className="control-row"><button className="toggle toggle--icon" type="button" aria-pressed={options.textured} title="Textures" onClick={() => toggle('textured')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span className="sr-only">Textures</span></button></div>
@@ -271,10 +287,12 @@ applyAssets(assets);
 <ModelTree models={loadedModels} selectedPath={selectedPath} onSelect={activateModel} />
       </aside>
 }
-      <footer className="app-footer">
+{openModal && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpenModal(null); }}><section className="field-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-label={openModal === 'help' ? 'Field manual' : 'System console'}><div className="field-modal__header"><div><span className="field-modal__kicker">SPF / FIELD TABLET</span><h2 id="modal-title">{openModal === 'help' ? 'Field manual' : 'System console'}</h2></div><button className="button--icon field-modal__close" type="button" aria-label="Close dialog" onClick={() => setOpenModal(null)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>{openModal === 'help' ? <div className="field-modal__content"><h3>Keyboard controls</h3><dl className="help-grid"><div><dt>W</dt><dd>Toggle wireframe</dd></div><div><dt>T</dt><dd>Toggle textures</dd></div><div><dt>K</dt><dd>Toggle lighting</dd></div><div><dt>SPACE</dt><dd>Play / pause animation</dd></div><div><dt>N / P</dt><dd>Next / previous animation</dd></div><div><dt>0</dt><dd>Reset camera</dd></div></dl><h3>Supported assets</h3><p>Load .god models, .tga or .bmp textures, and .x / .x-e packs. Folders and drag-and-drop are supported.</p></div> : <div className="field-modal__content"><div className="console-readout"><p><span>00:00:00</span><strong> SYSTEM READY</strong></p><p><span>STATUS</span><strong> {status || 'AWAITING INPUT'}</strong></p><p><span>MODELS</span><strong> {loadedModels.length}</strong></p><p><span>WEBGL2</span><strong> {model ? 'CONNECTED' : 'STANDBY'}</strong></p></div><p className="console-note">Diagnostics are session-local and clear when the page reloads.</p></div>}</section></div>}
+{openModal === 'help' && <div className="help-load-dock" aria-label="Loading assets guide"><h3>Loading assets</h3><ul className="help-list"><li><strong>Load file</strong> selects individual models, textures, or packs.</li><li><strong>Load folder</strong> scans a folder and its subfolders.</li><li><strong>Drag and drop</strong> accepts files or folders from Explorer recursively.</li><li><strong>.x / .x-e packs</strong> provide texture lookup and valid embedded .god models.</li><li>Invalid files and exact paths appear in <strong>Console</strong>.</li></ul></div>}
+{openModal === 'console' && <div className="console-log-dock" aria-label="Live diagnostic log">{consoleLog.map((entry, index) => <p className={`console-log__entry console-log__entry--${entry.level}`} key={`${entry.time}-${index}`}><span>{entry.time}</span><strong>{entry.level.toUpperCase()}</strong><em>{entry.message}</em></p>)}</div>}
+       <footer className="app-footer">
         <div className="footer-row"><span>{cycle ? `${cycle.name}   frame ${frame.toFixed(2)} / ${cycle.maxFrame.toFixed(2)}` : 'no animation'}</span><span id="status">{status}</span></div>
         <input aria-label="Animation timeline" type="range" min="0" max={cycle?.maxFrame ?? 0} step="0.01" value={frame} onChange={(event) => { setPlaying(false); setFrame(Number(event.target.value)); }} />
-        <div className="footer-row footer-row--hint"><span>drag orbit · right drag pan · wheel zoom · [W] wire [T] tex [K] light [SPACE] play [N/P] anim [0] reset</span></div>
       </footer>
     </main>
   );

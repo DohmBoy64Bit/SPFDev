@@ -13,6 +13,7 @@ export interface IngestedAssets {
   textures: Map<string, { name: string; bytes: Uint8Array }>;
   packs: Pack[];
   skipped: number;
+skippedFiles: string[];
 }
 export function loadStatus(assets: IngestedAssets): string {
 if (assets.models.length) return `loaded ${assets.models.length} model${assets.models.length === 1 ? '' : 's'}`;
@@ -28,7 +29,7 @@ function stemOf(path: string) {
 }
 
 export async function ingestFiles(files: File[]): Promise<IngestedAssets> {
-const assets: IngestedAssets = { models: [], textures: new Map(), packs: [], skipped: 0 };
+const assets: IngestedAssets = { models: [], textures: new Map(), packs: [], skipped: 0, skippedFiles: [] };
   for (const file of files) {
     const path = file.webkitRelativePath || file.name;
     const lower = file.name.toLowerCase();
@@ -38,6 +39,7 @@ const assets: IngestedAssets = { models: [], textures: new Map(), packs: [], ski
         assets.models.push({ path, file, model: parseGod(bytes.buffer) as unknown as Model });
       } catch {
         assets.skipped += 1;
+assets.skippedFiles.push(path);
       }
     } else if (lower.endsWith('.tga') || lower.endsWith('.bmp')) {
       assets.textures.set(stemOf(file.name), { name: file.name, bytes });
@@ -55,6 +57,7 @@ const assets: IngestedAssets = { models: [], textures: new Map(), packs: [], ski
           assets.models.push({ path: path + '/' + entry.name, file: modelFile, model: parseGod(modelBuffer) as unknown as Model });
           } catch {
             assets.skipped += 1;
+assets.skippedFiles.push(path + '/' + entry.name);
           }
         }
       }
