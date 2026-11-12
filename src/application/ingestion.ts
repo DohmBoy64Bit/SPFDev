@@ -12,6 +12,7 @@ export interface IngestedAssets {
   models: LoadedModel[];
   textures: Map<string, { name: string; bytes: Uint8Array }>;
   packs: Pack[];
+  skipped: number;
 }
 
 function stemOf(path: string) {
@@ -21,13 +22,17 @@ function stemOf(path: string) {
 }
 
 export async function ingestFiles(files: File[]): Promise<IngestedAssets> {
-  const assets: IngestedAssets = { models: [], textures: new Map(), packs: [] };
+const assets: IngestedAssets = { models: [], textures: new Map(), packs: [], skipped: 0 };
   for (const file of files) {
     const path = file.webkitRelativePath || file.name;
     const lower = file.name.toLowerCase();
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (lower.endsWith('.god')) {
-      assets.models.push({ path, file, model: parseGod(bytes.buffer) as unknown as Model });
+      try {
+        assets.models.push({ path, file, model: parseGod(bytes.buffer) as unknown as Model });
+      } catch {
+        assets.skipped += 1;
+      }
     } else if (lower.endsWith('.tga') || lower.endsWith('.bmp')) {
       assets.textures.set(stemOf(file.name), { name: file.name, bytes });
     } else if (lower.endsWith('.x') || lower.endsWith('.x-e')) {

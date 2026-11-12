@@ -2,6 +2,19 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
+function recursiveFiles(root: string, extension: string) {
+  const files: string[] = [];
+  const visit = (directory: string) => {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const fullPath = path.join(directory, entry.name);
+      if (entry.isDirectory()) visit(fullPath);
+      else if (entry.name.toLowerCase().endsWith(extension)) files.push(fullPath);
+    }
+  };
+  visit(root);
+  return files;
+}
+
 test('loads a real GOD model and exposes the parity shell', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /sarge's god forge/i })).toBeVisible();
@@ -145,4 +158,24 @@ test('updates the viewport camera through orbit, pan, zoom, and reset inputs', a
   expect(counts.pointers).toBeGreaterThan(0);
   expect(counts.wheels).toBe(1);
   await page.getByRole('button', { name: 'Reset view' }).click();
+});
+
+test('loads a large extracted base folder while skipping malformed models', async ({ page }) => {
+  await page.goto('/');
+  const baseDirectory = 'F:/Projects/SargesUnpacker/game-extracted/base';
+  const baseFiles = recursiveFiles(baseDirectory, '.god');
+  expect(baseFiles.length).toBeGreaterThan(200);
+  await page.locator('#folder-input').setInputFiles(baseDirectory);
+  await expect(page.getByText(/models loaded/i)).toBeVisible();
+  await expect(page.getByRole('treeitem').first()).toBeVisible();
+  await expect(page.locator('#status')).toContainText(/skipped \d+ invalid files?/i);
+});
+
+test('loads the full extracted game folder despite malformed siblings', async ({ page }) => {
+  await page.goto('/');
+  const rootDirectory = 'F:/Projects/SargesUnpacker/game-extracted';
+  expect(recursiveFiles(rootDirectory, '.god').length).toBeGreaterThan(800);
+  await page.locator('#folder-input').setInputFiles(rootDirectory);
+  await expect(page.getByText(/models loaded/i)).toBeVisible();
+  await expect(page.getByRole('treeitem').first()).toBeVisible();
 });

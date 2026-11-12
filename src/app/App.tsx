@@ -68,6 +68,7 @@ setLoadedModels(assets.models);
 texturesRef.current = assets.textures;
 packsRef.current = assets.packs;
 activateModel(selected);
+if (assets.skipped) setStatus(`loaded ${assets.models.length} models; skipped ${assets.skipped} invalid file${assets.skipped === 1 ? '' : 's'}`);
 };
 
   useEffect(() => {
