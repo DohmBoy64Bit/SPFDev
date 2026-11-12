@@ -219,6 +219,7 @@ applyAssets(assets);
 <div className="panel-title"><span className="panel-index">02</span><h2>Asset intelligence</h2></div>
 <section className="asset-section asset-section--readout" aria-labelledby="mesh-title"><h3 id="mesh-title">Mesh data</h3>{model ? <dl className="mesh-readout"><div><dt>MeshRoot</dt><dd>{model.version}.0</dd></div><div><dt>Verts</dt><dd>{model.numVerts}</dd></div><div><dt>Faces</dt><dd>{model.numFaces}</dd></div><div><dt>Buckets</dt><dd>{model.buckys.length}</dd></div><div><dt>Animations</dt><dd>{model.anims.length}</dd></div></dl> : <p className="asset-list-empty">no mesh loaded</p>}</section>
 <section className="asset-section" aria-labelledby="textures-title"><h3 id="textures-title">Textures</h3><div className="asset-list" role="listbox" aria-label="Loaded textures">{textureHint.replace('textures: ', '').split(', ').filter(Boolean).map((texture) => <div className="asset-list-row" role="option" key={texture}>{texture}</div>)}{!model && <div className="asset-list-empty">none loaded</div>}</div></section>
+<section className="asset-section asset-section--files" aria-labelledby="assets-title"><h3 id="assets-title">Assets</h3></section>
 <ModelTree models={loadedModels} selectedPath={selectedPath} onSelect={activateModel} />
       </aside>
       <footer className="app-footer">
