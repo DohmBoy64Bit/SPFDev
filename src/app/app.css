@@ -74,6 +74,9 @@ button { cursor: pointer; }
 .toggle--icon { display: grid; place-items: center; min-width: 44px; min-height: 36px; padding: 7px; }
 .toggle--icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .toggle--icon:hover svg, .toggle--icon:focus-visible svg { color: var(--accent-olive); }
+.button--icon { display: grid; min-width: 44px; place-items: center; padding: 7px; }
+.button--icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.button--icon:hover svg, .button--icon:focus-visible svg { color: var(--accent-olive); }
 .control-row--split > button { flex: 1; }
 .app-panel button { margin: 0 0 2px; border: 1px solid var(--control-border); border-radius: 6px; padding: 7px 10px; color: var(--text-secondary); background: var(--control-surface); }
 .app-panel button[aria-pressed="true"] { background: var(--selected-green); border-color: var(--selected-border); color: #f2f7e2; box-shadow: 0 0 8px rgb(130 190 90 / 35%) inset; }
