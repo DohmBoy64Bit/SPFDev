@@ -56,9 +56,9 @@ button { cursor: pointer; }
 .control-row--split > button { flex: 1; }
 .app-panel button { margin: 0 0 2px; border: 1px solid #4b5c4b; border-radius: 6px; padding: 7px 10px; color: #d8dcc4; background: #2d392f; }
 .app-panel button[aria-pressed="true"] { background: #4a6b3a; border-color: #8fc46e; color: #f2f7e2; box-shadow: 0 0 8px rgb(130 190 90 / 35%) inset; }
-.app-panel button:hover, .app-panel button:focus-visible { border-color: #e39a2d; outline: 2px solid #e39a2d; outline-offset: 2px; }
+.app-panel button:hover, .app-panel button:focus-visible { background: #3d483d; border-color: #6b8168; outline: none; }
 .file-button { flex: 1; border: 1px solid #4b5c4b; border-radius: 6px; padding: 7px 10px; color: #d8dcc4; background: #2d392f; text-align: center; cursor: pointer; }
-.file-button:hover, .file-button:focus-visible { border-color: #e39a2d; outline: 2px solid #e39a2d; outline-offset: 2px; }
+.file-button:hover, .file-button:focus-visible { background: #3d483d; border-color: #6b8168; outline: none; }
 #file-input { display: none; }
 #folder-input { display: none; }
 .file-actions { display: flex; margin-top: 14px; }
@@ -77,11 +77,11 @@ button { cursor: pointer; }
 .model-tree::-webkit-scrollbar-thumb { background: #607653; border: 2px solid #1f241f; border-radius: 6px; }
 .model-tree::-webkit-scrollbar-thumb:hover { background: #8fa87c; }
 .tree-row { width: 100%; display: flex; align-items: center; gap: 5px; overflow: hidden; border: 0; border-radius: 5px; padding: 3px 6px; color: #c8c6b0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 0.83rem; line-height: 1.5; }
-.tree-row:hover, .tree-row:focus-visible { background: #313a31; outline: 2px solid #e39a2d; outline-offset: 1px; }
+.tree-row:hover, .tree-row:focus-visible { background: #313a31; outline: none; }
 .tree-row--selected { color: #f2f7e2; background: #3c5c2e; }
 .tree-folder { margin: 0; }
 .tree-folder summary { padding-block: 3px; color: #b9cfa0; cursor: pointer; user-select: none; font-size: 0.83rem; line-height: 1.5; }
-.tree-folder summary:hover, .tree-folder summary:focus-visible { color: #f2f7e2; outline: 2px solid #e39a2d; outline-offset: 1px; }
+.tree-folder summary:hover, .tree-folder summary:focus-visible { color: #f2f7e2; outline: none; }
 .app-footer { grid-area: footer; display: flex; flex-direction: column; gap: 6px; padding: 10px 16px; }
 .footer-row { display: flex; align-items: center; gap: 14px; font-size: 0.8rem; }
 .footer-row--hint { color: #7d8874; font-size: 0.74rem; }

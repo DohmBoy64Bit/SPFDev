@@ -46,7 +46,7 @@ function FolderContents({ folder, depth, selectedPath, onSelect }: { folder: Tre
     <>
       {[...folder.folders.values()].sort((a, b) => a.name.localeCompare(b.name)).map((child) => <Folder key={child.path} folder={child} depth={depth} selectedPath={selectedPath} onSelect={onSelect} />)}
       {[...folder.models].sort((a, b) => a.path.localeCompare(b.path)).map((model) => (
-        <button className={`tree-row${model.path === selectedPath ? ' tree-row--selected' : ''}`} style={{ paddingLeft: `${8 + depth * 15}px` }} role="treeitem" key={model.path} type="button" onClick={() => onSelect(model)}>{model.path.split(/[\\/]/).pop()}</button>
+        <div className={`tree-row${model.path === selectedPath ? ' tree-row--selected' : ''}`} style={{ paddingLeft: `${8 + depth * 15}px` }} role="treeitem" aria-selected={model.path === selectedPath} tabIndex={0} key={model.path} onClick={() => onSelect(model)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(model); } }}>{model.path.split(/[\\/]/).pop()}</div>
       ))}
     </>
   );
