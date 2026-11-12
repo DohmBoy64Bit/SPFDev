@@ -100,14 +100,14 @@ useEffect(() => {
 const target = loadedModels.length;
 if (!target) return;
 let frame = 0;
-const started = performance.now();
-const animateCount = (now: number) => {
-const progress = Math.min(1, (now - started) / 700);
+const started = Date.now();
+const animateCount = () => {
+const progress = Math.min(1, (Date.now() - started) / 700);
 setDisplayedAssetCount(Math.floor(target * (1 - (1 - progress) ** 3)));
-if (progress < 1) frame = requestAnimationFrame(animateCount);
+if (progress < 1) frame = window.setTimeout(animateCount, 16);
 };
-frame = requestAnimationFrame(animateCount);
-return () => cancelAnimationFrame(frame);
+frame = window.setTimeout(animateCount, 0);
+return () => window.clearTimeout(frame);
 }, [loadedModels.length]);
 
   useEffect(() => {

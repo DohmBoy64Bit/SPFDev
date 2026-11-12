@@ -23,7 +23,8 @@ test('loads a real GOD model and exposes the parity shell', async ({ page }) => 
     path.resolve('Resource/Models/army_riff/army_riff.god'),
     path.resolve('Resource/Models/army_riff/army_riff.tga'),
   ]);
-  await expect(page.getByText('1 model loaded')).toBeVisible();
+  await expect(page.getByText('LINK ESTABLISHED')).toBeVisible();
+  await expect(page.getByText('1 ASSETS LOADED')).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toHaveCSS('cursor', 'pointer');
   await expect(page.locator('.mesh-readout')).toContainText('Verts');
@@ -149,7 +150,8 @@ test('ingests a GOD model through the drag-and-drop path', async ({ page }) => {
     transfer.items.add(file);
     document.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
   }, modelBytes);
-  await expect(page.getByText('1 model loaded')).toBeVisible();
+  await expect(page.getByText('LINK ESTABLISHED')).toBeVisible();
+  await expect(page.getByText('1 ASSETS LOADED')).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
   await expect(page.locator('#status')).toContainText('loaded army_riff.god');
 });
@@ -198,7 +200,7 @@ test('loads a large extracted base folder while skipping malformed models', asyn
   const baseFiles = recursiveFiles(baseDirectory, '.god');
   expect(baseFiles.length).toBeGreaterThan(200);
   await page.locator('#folder-input').setInputFiles(baseDirectory);
-  await expect(page.getByText(/models loaded/i)).toBeVisible();
+  await expect(page.getByText('LINK ESTABLISHED')).toBeVisible();
   await expect(page.getByRole('treeitem').first()).toBeVisible();
   await expect(page.locator('#status')).toContainText(/skipped \d+ invalid files?/i);
   fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
@@ -210,7 +212,7 @@ test('loads the full extracted game folder despite malformed siblings', async ({
   const rootDirectory = 'F:/Projects/SargesUnpacker/game-extracted';
   expect(recursiveFiles(rootDirectory, '.god').length).toBeGreaterThan(800);
   await page.locator('#folder-input').setInputFiles(rootDirectory);
-  await expect(page.getByText(/models loaded/i)).toBeVisible();
+  await expect(page.getByText('LINK ESTABLISHED')).toBeVisible();
   await expect(page.getByRole('treeitem').first()).toBeVisible();
 });
 
@@ -232,6 +234,13 @@ test('preserves the reference grid and camera viewport across resize round trips
   const box = await canvas.boundingBox();
   expect(box?.width).toBeGreaterThan(0);
   expect(box?.height).toBeGreaterThan(0);
+  await expect.poll(async () => canvas.evaluate((element) => {
+    const gl = element.getContext('webgl2');
+    const viewport = gl?.getParameter(gl.VIEWPORT) as Int32Array | undefined;
+    return { bufferWidth: element.width, bufferHeight: element.height, viewportWidth: viewport?.[2], viewportHeight: viewport?.[3] };
+  })).toMatchObject({ bufferWidth: expect.any(Number), bufferHeight: expect.any(Number), viewportWidth: expect.any(Number), viewportHeight: expect.any(Number) });
+  await page.waitForTimeout(150);
+  await expect.poll(async () => canvas.evaluate((element) => element.clientHeight)).toBeLessThan(900);
   await page.screenshot({ path: path.resolve('artifacts/screenshots/resize-wide-restored.png'), fullPage: true });
 });
 

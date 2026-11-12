@@ -23,7 +23,8 @@ describe('application shell', () => {
 
     fireEvent.change(screen.getByLabelText('File...'), { target: { files: [file, secondFile] } });
 
-    await waitFor(() => expect(screen.getByText('2 models loaded')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('LINK ESTABLISHED')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('2 ASSETS LOADED')).toBeInTheDocument());
     expect(screen.getByRole('treeitem', { name: 'army_riff.god' })).toBeInTheDocument();
     const secondRow = screen.getByRole('treeitem', { name: 'prop_doll.god' });
     fireEvent.click(secondRow);
