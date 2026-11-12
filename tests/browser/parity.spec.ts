@@ -29,7 +29,9 @@ test('loads a real GOD model and exposes the parity shell', async ({ page }) => 
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toHaveCSS('cursor', 'pointer');
   await expect(page.locator('.mesh-readout')).toContainText('Verts');
-  await expect(page.locator('#status')).toContainText('loaded army_riff.god');
+  await page.getByRole('button', { name: 'Console' }).click();
+  await expect(page.getByRole('dialog', { name: 'System console' })).toContainText('loaded army_riff.god');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('option', { name: 'army_riff' })).toBeVisible();
   await expect(page.getByText(/textures: army_riff/i)).toHaveCount(0);
   const wireframe = page.getByRole('button', { name: 'Wireframe' });
@@ -83,7 +85,15 @@ test('opens themed help and console modals from Orders', async ({ page }) => {
 await page.goto('/');
 await page.getByRole('button', { name: 'Help' }).click();
 await expect(page.getByRole('dialog', { name: 'Field manual' })).toContainText('Keyboard controls');
-await expect(page.getByLabel('Loading assets guide')).toContainText('Load folder');
+  const fieldManual = page.getByRole('dialog', { name: 'Field manual' });
+  await expect(fieldManual).toContainText('Supported assets');
+  await expect(fieldManual).toContainText('.god');
+  await expect(fieldManual).toContainText('.tga');
+  await expect(fieldManual).toContainText('.bmp');
+  await expect(fieldManual).toContainText('.x');
+  await expect(fieldManual).toContainText('.x-e');
+  await expect(fieldManual).toContainText('Loading assets');
+  await expect(fieldManual).toContainText('Load folder');
 await page.keyboard.press('Escape');
 await expect(page.getByRole('dialog')).toHaveCount(0);
 await page.getByRole('button', { name: 'Console' }).click();
@@ -214,7 +224,8 @@ test('loads a large extracted base folder while skipping malformed models', asyn
   await page.locator('#folder-input').setInputFiles(baseDirectory);
   await expect(page.getByText('LINK ESTABLISHED')).toBeVisible();
   await expect(page.getByRole('treeitem').first()).toBeVisible();
-  await expect(page.locator('#status')).toContainText(/skipped \d+ invalid files?/i);
+  await page.getByRole('button', { name: 'Console' }).click();
+  await expect(page.getByRole('dialog', { name: 'System console' })).toContainText(/skipped \d+ invalid files?/i);
   fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
   await page.screenshot({ path: path.resolve('artifacts/screenshots/base-folder-contained-layout.png'), fullPage: true });
 });

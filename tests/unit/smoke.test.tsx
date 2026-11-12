@@ -29,7 +29,8 @@ describe('application shell', () => {
     const secondRow = screen.getByRole('treeitem', { name: 'prop_doll.god' });
     fireEvent.click(secondRow);
     expect(secondRow).toHaveClass('tree-row--selected');
-    expect(screen.getByText(/loaded prop_doll\.god/i)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Console' })[0]);
+    expect(screen.getByRole('dialog', { name: 'System console' })).toHaveTextContent(/loaded prop_doll\.god/i);
     expect(screen.getByText(/verts/i)).toBeInTheDocument();
   });
 });

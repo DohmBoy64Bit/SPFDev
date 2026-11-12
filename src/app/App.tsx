@@ -73,13 +73,7 @@ export function App() {
   const [loadedModels, setLoadedModels] = useState<LoadedModel[]>([]);
   const [assetsLoaded, setAssetsLoaded] = useState(false);
   const [displayedAssetCount, setDisplayedAssetCount] = useState(0);
-  const [consoleLog, setConsoleLog] = useState<LogEntry[]>([
-    {
-      time: "00:00:00",
-      level: "info",
-      message: "SYSTEM READY · awaiting input",
-    },
-  ]);
+  const [consoleLog, setConsoleLog] = useState<LogEntry[]>([]);
   const logEvent = (message: string, level: LogLevel = "info") => {
     const time = new Date().toLocaleTimeString([], { hour12: false });
     setConsoleLog((entries) => [
@@ -859,7 +853,9 @@ export function App() {
           }}
         >
           <section
-            className="field-modal field-modal--refactored"
+        className={`field-modal field-modal--refactored${
+          openModal === "console" ? " field-modal--console" : ""
+        }`}
             role="dialog"
             aria-modal="true"
             aria-label={
@@ -1008,7 +1004,6 @@ export function App() {
               ? `${cycle.name}   frame ${frame.toFixed(2)} / ${cycle.maxFrame.toFixed(2)}`
               : "no animation"}
           </span>
-          <span id="status">{status}</span>
         </div>
         <input
           aria-label="Animation timeline"

@@ -57,7 +57,7 @@ assets.skippedFiles.push(path);
           assets.models.push({ path: path + '/' + entry.name, file: modelFile, model: parseGod(modelBuffer) as unknown as Model });
           } catch {
             assets.skipped += 1;
-assets.skippedFiles.push(path + '/' + entry.name);
+            assets.skippedFiles.push(entry.name);
           }
         }
       }
