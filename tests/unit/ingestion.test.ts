@@ -46,6 +46,13 @@ describe('asset ingestion', () => {
     expect(packExtract(pack!, 'missing.tga')).toBeNull();
   });
 
+  it('inspects GOD entries inside X packs', async () => {
+    const packed = new File([packFixture('embedded/inside.god', new Uint8Array([1, 2, 3]))], 'models.x');
+    const assets = await ingestFiles([packed]);
+    expect(assets.packs).toHaveLength(1);
+    expect(assets.models).toHaveLength(0);
+    expect(assets.skipped).toBe(1);
+  });
   it('keeps valid models when a folder contains malformed GOD files', async () => {
     const modelBytes = await readFile('Resource/Models/army_riff/army_riff.god');
     const valid = new File([modelBytes], 'valid.god');

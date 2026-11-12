@@ -1,6 +1,6 @@
 import type { Pack } from '../domain/formats';
 import type { Model } from '../domain/model';
-import { parseGod, parsePack } from '../formats/reference';
+import { packExtract, parseGod, parsePack } from '../formats/reference';
 
 export interface LoadedModel {
   path: string;
@@ -37,7 +37,20 @@ const assets: IngestedAssets = { models: [], textures: new Map(), packs: [], ski
       assets.textures.set(stemOf(file.name), { name: file.name, bytes });
     } else if (lower.endsWith('.x') || lower.endsWith('.x-e')) {
       const pack = parsePack(bytes.buffer);
-      if (pack) assets.packs.push(pack as unknown as Pack);
+      if (pack) {
+        assets.packs.push(pack as unknown as Pack);
+        for (const entry of pack.entries) {
+          if (!entry.name.toLowerCase().endsWith('.god')) continue;
+          const modelBytes = packExtract(pack, entry.name);
+          if (!modelBytes) continue;
+          try {
+            const modelFile = new File([modelBytes], entry.name, { type: 'application/octet-stream' });
+            assets.models.push({ path: path + '/' + entry.name, file: modelFile, model: parseGod(modelBytes.buffer) as unknown as Model });
+          } catch {
+            assets.skipped += 1;
+          }
+        }
+      }
     }
   }
   assets.models.sort((a, b) => a.path.localeCompare(b.path));
