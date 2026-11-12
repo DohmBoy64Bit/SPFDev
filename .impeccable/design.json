@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-12T08:40:00-05:00",
+  "title": "Design System: Sarge's Plastic Forge",
+  "extensions": {
+    "colorMeta": {
+      "field-bg": { "role": "neutral", "displayName": "Field Black", "canonical": "#111813", "tonalRamp": ["#111813", "#172019", "#1d281f", "#263328", "#344334", "#4a5c48", "#70856a", "#aabca0"] },
+      "panel-surface": { "role": "neutral", "displayName": "Panel Olive", "canonical": "#202920", "tonalRamp": ["#131c15", "#182219", "#202920", "#2a352a", "#3a4738", "#52664e", "#788d70", "#b7c7ae"] },
+      "accent-olive": { "role": "primary", "displayName": "Molded Olive", "canonical": "#a7c47d", "tonalRamp": ["#29321f", "#3c4b2c", "#52683c", "#6f8b51", "#8fae68", "#a7c47d", "#c1d69d", "#dcebc5"] },
+      "selected-green": { "role": "primary", "displayName": "Selected Field Green", "canonical": "#4a6b3a", "tonalRamp": ["#182516", "#23381d", "#2f4b26", "#3b5e2e", "#4a6b3a", "#668b4e", "#8caf72", "#c4d9b7"] },
+      "accent-signal": { "role": "tertiary", "displayName": "Signal Orange", "canonical": "#e39a2d", "tonalRamp": ["#3c2509", "#5d390d", "#805014", "#a96a1b", "#c68123", "#e39a2d", "#efb55c", "#f8d8a0"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Instrument Display", "purpose": "Product title and primary surface identity." },
+      "body": { "displayName": "Operational Body", "purpose": "Readable model, status, and control text." },
+      "label": { "displayName": "Panel Label", "purpose": "Uppercase section markers and instrument labels." }
+    },
+    "shadows": [
+      { "name": "panel-ambient", "value": "0 4px 14px rgb(0 0 0 / 50%)", "purpose": "Separates field-instrument panels from the page ground." }
+    ],
+    "motion": [
+      { "name": "control-state", "value": "background 0.12s, border-color 0.12s, color 0.12s", "purpose": "Subtle operational hover feedback." }
+    ],
+    "breakpoints": [
+      { "name": "compressed", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Instrument Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Compact dark-olive control used for view, playback, and file actions.",
+      "html": "<button class=\"ds-instrument-button\">Wireframe</button>",
+      "css": ".ds-instrument-button { background:#202920; color:#d9dfcb; padding:7px 10px; border:1px solid #4b5c4b; border-radius:6px; cursor:pointer; } .ds-instrument-button:hover { background:#3d483d; border-color:#6b8168; } .ds-instrument-button[aria-pressed=\"true\"] { background:#4a6b3a; border-color:#8fc46e; color:#f2f7e2; }"
+    },
+    {
+      "name": "Model Tree Row",
+      "kind": "custom",
+      "refersTo": "tree-row",
+      "description": "Text-led selectable model entry with original viewer hover and selected states.",
+      "html": "<div class=\"ds-tree-row\" role=\"treeitem\">ant_worker.god</div>",
+      "css": ".ds-tree-row { color:#c8c6b0; padding:3px 6px; border-radius:5px; cursor:pointer; user-select:none; } .ds-tree-row:hover { background:#313a31; } .ds-tree-row[aria-selected=\"true\"] { background:#3c5c2e; color:#f2f7e2; }"
+    },
+    {
+      "name": "Instrument Panel",
+      "kind": "card",
+      "refersTo": "panel-surface",
+      "description": "Recessed field-instrument container for the viewer's five-region layout.",
+      "html": "<section class=\"ds-panel\">Viewport</section>",
+      "css": ".ds-panel { background:#202920; border:1px solid #3b4a3b; border-radius:10px; box-shadow:0 4px 14px rgb(0 0 0 / 50%); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Field Instrument Bench",
+    "overview": "Sarge's Plastic Forge is an operational inspection tool, not a marketing surface. Its visual language takes cues from molded military-plastic field equipment: olive surfaces, recessed panels, restrained typography, and a single signal-orange focus accent. The interface preserves the reference viewer's dense five-region workstation so the model remains the dominant artifact.\n\nThe system is deliberately grounded and utilitarian. It avoids cartoon styling, glossy gradients, decorative dashboards, and generic AI-generated app tropes.",
+    "keyCharacteristics": ["Dense field-instrument workstation layout.", "Olive-drab surfaces with deep green-black recesses.", "Green selected states; orange reserved for focus feedback.", "The viewport remains the visual center of gravity."],
+    "rules": [{ "name": "The Signal Rarity Rule", "body": "Signal orange is reserved for focus/attention feedback and must not become a general brand fill.", "section": "colors" }, { "name": "The Quiet Hierarchy Rule", "body": "Use weight, scale, and muted color to establish hierarchy; do not add decorative type treatments.", "section": "typography" }],
+    "dos": ["Do keep the viewport visually dominant and the model tree independently scrollable.", "Do use green for selected operational states and muted olive for structure.", "Do preserve the reference grid, density, and control ordering before adding features."],
+    "donts": ["Don't use orange as a general hover border or selection fill.", "Don't let a large model list change the page height or stretch the viewport.", "Don't turn every text row into a large button."]
+  }
+}
