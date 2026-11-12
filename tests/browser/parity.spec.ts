@@ -220,3 +220,10 @@ test('keeps the extracted base ant queen framed on first load', async ({ page })
   await page.waitForTimeout(150);
   await page.screenshot({ path: path.resolve('artifacts/screenshots/base-ant-queen-framed.png'), fullPage: true });
 });
+
+test('respects reduced-motion preference on animated model load', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/ant_queen/ant_queen.god'));
+  await expect(page.getByRole('button', { name: 'Play / Pause' })).toHaveAttribute('aria-pressed', 'false');
+});

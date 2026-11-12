@@ -57,6 +57,7 @@ button { cursor: pointer; }
 .app-panel button { margin: 0 0 2px; border: 1px solid #4b5c4b; border-radius: 6px; padding: 7px 10px; color: #d8dcc4; background: #2d392f; }
 .app-panel button[aria-pressed="true"] { background: #4a6b3a; border-color: #8fc46e; color: #f2f7e2; box-shadow: 0 0 8px rgb(130 190 90 / 35%) inset; }
 .app-panel button:hover, .app-panel button:focus-visible { background: #3d483d; border-color: #6b8168; outline: none; }
+.app-panel button:focus-visible, .file-button:focus-visible, .tree-row:focus-visible, .tree-folder summary:focus-visible { outline: 2px solid #8fa87c; outline-offset: 2px; }
 .file-button { flex: 1; border: 1px solid #4b5c4b; border-radius: 6px; padding: 7px 10px; color: #d8dcc4; background: #2d392f; text-align: center; cursor: pointer; }
 .file-button:hover, .file-button:focus-visible { background: #3d483d; border-color: #6b8168; outline: none; }
 #file-input { display: none; }
@@ -90,5 +91,13 @@ button { cursor: pointer; }
 
 @media (max-width: 1100px) {
   .app-shell { grid-template-columns: 200px minmax(0, 1fr) 260px; }
+}
+
+@media (pointer: coarse) {
+  .app-panel button, .file-button, .tree-row, .tree-folder summary { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 

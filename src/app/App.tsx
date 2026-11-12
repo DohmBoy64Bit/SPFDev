@@ -25,7 +25,8 @@ const [selectedPath, setSelectedPath] = useState('');
   const [textureHint, setTextureHint] = useState('textures: none');
   const [cycleIndex, setCycleIndex] = useState(0);
   const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(true);
+const [reducedMotion] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true);
+const [playing, setPlaying] = useState(() => !reducedMotion);
   const [speed, setSpeed] = useState(() => {
     try { const saved = JSON.parse(localStorage.getItem('sarges.god.forge.settings') ?? '{}') as { speed?: number }; return typeof saved.speed === 'number' ? saved.speed : 1; } catch { return 1; }
   });
@@ -48,7 +49,7 @@ setLabel(selected.path);
 setSelectedPath(selected.path);
 setCycleIndex(0);
 setFrame(0);
-setPlaying(true);
+setPlaying(!reducedMotion);
 const uploadedTextures = new Set<string>();
 for (const bucket of parsed.buckys) {
 if (!bucket.tex0 || !rendererRef.current) continue;
