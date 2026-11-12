@@ -41,6 +41,8 @@ test('loads a real GOD model and exposes the parity shell', async ({ page }) => 
   await expect(page.getByRole('button', { name: '2x' })).toBeVisible();
   await page.keyboard.press('w');
   await expect(wireframe).toHaveAttribute('aria-pressed', 'false');
+await page.getByRole('button', { name: 'Textures' }).click();
+await page.getByRole('button', { name: 'Lighting' }).click();
   await page.keyboard.press(' ');
   await expect(playback).toHaveAttribute('aria-pressed', 'true');
   fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });

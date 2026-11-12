@@ -51,7 +51,11 @@ button { cursor: pointer; }
 .viewport-placeholder { color: #71806d; letter-spacing: 0.08em; text-transform: uppercase; }
 .app-panel h2 { margin: 0 0 8px; color: #a7c47d; font-size: 0.7rem; letter-spacing: 1.4px; text-transform: uppercase; }
 .app-panel h2:not(:first-child) { margin-top: 18px; }
-.app-panel button { margin: 0 6px 6px 0; border: 1px solid #4b5c4b; border-radius: 6px; padding: 7px 10px; color: #d8dcc4; background: #2d392f; }
+.control-row { display: flex; gap: 6px; margin-bottom: 4px; }
+.control-row .toggle { flex: 1; text-align: left; }
+.control-row--split > button { flex: 1; }
+.app-panel button { margin: 0 0 2px; border: 1px solid #4b5c4b; border-radius: 6px; padding: 7px 10px; color: #d8dcc4; background: #2d392f; }
+.app-panel button[aria-pressed="true"] { background: #4a6b3a; border-color: #8fc46e; color: #f2f7e2; box-shadow: 0 0 8px rgb(130 190 90 / 35%) inset; }
 .app-panel button:hover, .app-panel button:focus-visible { border-color: #e39a2d; outline: 2px solid #e39a2d; outline-offset: 2px; }
 .file-button { flex: 1; border: 1px solid #4b5c4b; border-radius: 6px; padding: 7px 10px; color: #d8dcc4; background: #2d392f; text-align: center; cursor: pointer; }
 .file-button:hover, .file-button:focus-visible { border-color: #e39a2d; outline: 2px solid #e39a2d; outline-offset: 2px; }
@@ -60,6 +64,11 @@ button { cursor: pointer; }
 .file-actions { display: flex; margin-top: 14px; }
 .file-actions button { flex: 1; }
 .empty-state { color: #7d8874; font-size: 0.8rem; line-height: 1.5; }
+.model-path { font-size: 0.74rem; color: #97a488; word-break: break-all; margin: 2px 0 0; line-height: 1.4; min-height: 2.2em; }
+.model-count { margin: 0; color: #d8dcc4; font-size: 0.84rem; }
+.cycles { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; flex: 1; min-height: 60px; padding-right: 2px; }
+.cycle-btn { text-align: left; padding: 6px 10px; font-size: 0.83rem; }
+.cycle-btn[aria-pressed="true"] { background: #4a6b3a; border-color: #8fc46e; color: #f2f7e2; }
 .model-tree { display: flex; flex-direction: column; gap: 0; margin-top: 10px; border-top: 1px solid #364536; padding-top: 6px; }
 .app-panel--right .model-tree { flex: 1; min-height: 0; overflow-y: auto; }
 .model-tree { scrollbar-width: thin; scrollbar-color: #607653 #1f241f; }

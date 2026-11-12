@@ -202,15 +202,14 @@ applyAssets(assets);
       </header>
       <aside className="app-panel app-panel--left" aria-label="View and playback controls">
         <h2>View</h2>
-        <button type="button" aria-pressed={options.wire} onClick={() => toggle('wire')}>Wireframe</button>
-        <button type="button" aria-pressed={options.textured} onClick={() => toggle('textured')}>Textures</button>
-        <button type="button" aria-pressed={options.light} onClick={() => toggle('light')}>Lighting</button>
+        <div className="control-row"><button className="toggle" type="button" aria-pressed={options.wire} onClick={() => toggle('wire')}>Wireframe</button></div>
+        <div className="control-row"><button className="toggle" type="button" aria-pressed={options.textured} onClick={() => toggle('textured')}>Textures</button></div>
+        <div className="control-row"><button className="toggle" type="button" aria-pressed={options.light} onClick={() => toggle('light')}>Lighting</button></div>
         <h2>Playback</h2>
-        <button type="button" aria-pressed={playing} onClick={() => setPlaying((value) => !value)}>Play / Pause</button>
-        <button type="button" onClick={() => setSpeed((value) => ({ 0.25: 0.5, 0.5: 1, 1: 2, 2: 4, 4: 0.25 }[value] ?? 1))}>{speed}x</button>
-        <button type="button" onClick={resetCamera}>Reset view</button>
+        <div className="control-row"><button className="toggle" type="button" aria-pressed={playing} onClick={() => setPlaying((value) => !value)}>Play / Pause</button></div>
+        <div className="control-row control-row--split"><button type="button" onClick={() => setSpeed((value) => ({ 0.25: 0.5, 0.5: 1, 1: 2, 2: 4, 4: 0.25 }[value] ?? 1))}>{speed}x</button><button type="button" onClick={resetCamera}>Reset view</button></div>
         <h2>Animation {model?.anims.length ? `${cycleIndex + 1} / ${model.anims.length}` : ''}</h2>
-        {model?.anims.map((item, index) => <button key={`${item.name}-${index}`} type="button" aria-pressed={index === cycleIndex} onClick={() => { setCycleIndex(index); setFrame(0); setPlaying(true); }}>{item.name}</button>)}
+        <div className="cycles">{model?.anims.map((item, index) => <button className="cycle-btn" key={`${item.name}-${index}`} type="button" aria-pressed={index === cycleIndex} onClick={() => { setCycleIndex(index); setFrame(0); setPlaying(true); }}>{item.name}</button>)}</div>
       </aside>
       <section className="app-panel app-viewport" aria-label="3D model viewport">
         <canvas ref={canvasRef} id="canvas" aria-label="Interactive 3D model canvas" />
@@ -218,8 +217,8 @@ applyAssets(assets);
       </section>
       <aside className="app-panel app-panel--right" aria-label="Loaded models">
         <h2>Models</h2>
-<p>{loadedModels.length ? `${loadedModels.length} model${loadedModels.length === 1 ? '' : 's'} loaded` : 'no folder loaded'}</p>
-        <div className="file-actions"><label className="file-button" htmlFor="file-input">File...</label><label className="file-button" htmlFor="folder-input">Load folder...</label><input id="file-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} /><input id="folder-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} ref={(element) => element?.setAttribute('webkitdirectory', '')} /></div>
+<p className="model-path">{label}</p><p className="model-count">{loadedModels.length ? `${loadedModels.length} model${loadedModels.length === 1 ? '' : 's'} loaded` : 'no folder loaded'}</p>
+        <div className="file-actions"><label className="file-button" htmlFor="folder-input">Load folder...</label><label className="file-button" htmlFor="file-input">File...</label><input id="file-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} /><input id="folder-input" type="file" accept=".god,.tga,.bmp,.x,.x-e" multiple onChange={loadFiles} ref={(element) => element?.setAttribute('webkitdirectory', '')} /></div>
 <ModelTree models={loadedModels} selectedPath={selectedPath} onSelect={activateModel} />
       </aside>
       <footer className="app-footer">
