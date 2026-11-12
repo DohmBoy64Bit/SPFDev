@@ -86,9 +86,14 @@ button { cursor: pointer; }
 .model-path { font-size: 0.74rem; color: #97a488; word-break: break-all; margin: 2px 0 0; line-height: 1.4; min-height: 2.2em; }
 .model-count { margin: 0; color: #d8dcc4; font-size: 0.84rem; }
 .app-panel--right .model-count { display: none; }
-.asset-meta { margin: 8px 0 2px; color: var(--text-secondary); font-size: 0.74rem; line-height: 1.45; }
 .asset-section { margin-top: 10px; }
 .asset-section h3 { margin: 0 0 5px; color: var(--accent-olive); font-size: 0.68rem; letter-spacing: 1.2px; text-transform: uppercase; }
+.asset-section--readout { margin-top: 8px; }
+.mesh-readout { margin: 0; border: 1px solid var(--control-border); border-radius: 5px; background: #171f18; padding: 3px; }
+.mesh-readout div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid #2d392f; padding: 4px 6px; }
+.mesh-readout div:last-child { border-bottom: 0; }
+.mesh-readout dt { color: var(--text-muted); font-size: 0.76rem; letter-spacing: 0.8px; }
+.mesh-readout dd { margin: 0; color: var(--text-secondary); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .asset-list { max-height: 94px; overflow-y: auto; border: 1px solid var(--control-border); border-radius: 5px; background: #171f18; padding: 3px; scrollbar-width: thin; scrollbar-color: #607653 #1f241f; }
 .asset-list::-webkit-scrollbar { width: 9px; }
 .asset-list::-webkit-scrollbar-track { background: #1f241f; border-left: 1px solid #2d392f; }
