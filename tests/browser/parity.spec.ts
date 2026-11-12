@@ -169,6 +169,8 @@ test('loads a large extracted base folder while skipping malformed models', asyn
   await expect(page.getByText(/models loaded/i)).toBeVisible();
   await expect(page.getByRole('treeitem').first()).toBeVisible();
   await expect(page.locator('#status')).toContainText(/skipped \d+ invalid files?/i);
+  fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/base-folder-contained-layout.png'), fullPage: true });
 });
 
 test('loads the full extracted game folder despite malformed siblings', async ({ page }) => {
