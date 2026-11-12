@@ -77,6 +77,10 @@ button { cursor: pointer; }
 .app-panel button:hover, .app-panel button:focus-visible { background: var(--control-hover); border-color: #6b8168; outline: none; }
 .app-panel button:focus-visible, .file-button:focus-visible, .tree-row:focus-visible, .tree-folder summary:focus-visible { outline: 2px solid var(--focus-olive); outline-offset: 2px; }
 .file-button { flex: 1; border: 1px solid var(--control-border); border-radius: 6px; padding: 7px 10px; color: var(--text-secondary); background: var(--control-surface); text-align: center; cursor: pointer; }
+.file-button--icon { display: grid; place-items: center; min-width: 44px; padding: 7px; }
+.file-button--icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.file-button--icon:hover svg, .file-button--icon:focus-visible svg { color: var(--accent-olive); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .file-button:hover, .file-button:focus-visible { background: var(--control-hover); border-color: #6b8168; outline: none; }
 #file-input { display: none; }
 #folder-input { display: none; }
