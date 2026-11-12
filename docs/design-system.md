@@ -1,4 +1,4 @@
-# Sarge's GOD Forge visual system
+# Sarge's Plastic Forge visual system
 
 The viewer stays in Operate mode: the reference layout remains the information architecture, while the visual layer adds a grounded field-instrument identity.
 

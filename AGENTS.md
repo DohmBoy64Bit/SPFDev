@@ -1,4 +1,4 @@
-# Sarge's GOD Forge — Agent Instructions
+# Sarge's Plastic Forge — Agent Instructions
 
 ## Product goal
 
