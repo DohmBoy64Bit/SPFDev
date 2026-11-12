@@ -87,6 +87,15 @@ await expect(panel).toHaveClass(/app-panel--right--visible/);
 await expect(page.locator('.app-shell')).toHaveCSS('grid-template-areas', '"header header header" "left viewport right" "footer footer footer"');
 await expect(panel).toHaveCSS('animation-name', 'asset-panel-in');
 });
+test('shows the field tablet boot screen before a model loads', async ({ page }) => {
+await page.goto('/');
+const boot = page.locator('.viewport-boot-screen');
+await expect(boot).toBeVisible();
+await expect(boot).toContainText('FIELD TABLET');
+await expect(boot.locator('.boot-reticle')).toBeVisible();
+await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/army_riff/army_riff.god'));
+await expect(boot).toHaveCount(0);
+});
 test('plays and scrubs an animated fixture when cycles are present', async ({ page }) => {
   await page.goto('/');
   await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/prop_doll/prop_doll.god'));

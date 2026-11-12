@@ -239,7 +239,14 @@ applyAssets(assets);
       </aside>
       <section className="app-panel app-viewport" aria-label="3D model viewport">
         <canvas ref={canvasRef} id="canvas" aria-label="Interactive 3D model canvas" />
-        {!model && <div className="viewport-placeholder">Awaiting model deployment</div>}
+        {!model && <div className="viewport-boot-screen" aria-label="Field tablet loading">
+          <div className="boot-grid" aria-hidden="true" />
+          <div className="boot-sweep" aria-hidden="true" />
+          <div className="boot-reticle" aria-hidden="true"><span /><i /><b /><em /></div>
+          <div className="boot-status boot-status--top"><span>FIELD TABLET / MK-IV</span><span>LINK 00:00:00</span></div>
+          <div className="boot-center"><span className="boot-signal">●</span><strong>AWAITING ASSET</strong><small>LOAD A .GOD MODEL OR .X PACK TO BEGIN</small></div>
+          <div className="boot-status boot-status--bottom"><span>SYS READY</span><span>OPTICAL CHANNEL OPEN</span><span>WEBGL2 / STANDBY</span></div>
+        </div>}
       </section>
 {assetsLoaded && <aside className="app-panel app-panel--right app-panel--right--visible" aria-label="Asset intelligence">
 <div className="panel-title"><span className="panel-index">02</span><h2>Asset intelligence</h2></div>

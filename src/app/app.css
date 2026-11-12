@@ -74,6 +74,29 @@ to { opacity: 1; filter: blur(0); transform: translateX(0); box-shadow: 0 4px 14
 .app-viewport canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .app-viewport canvas:active { cursor: grabbing; }
 .viewport-placeholder { color: #71806d; letter-spacing: 0.08em; text-transform: uppercase; }
+.viewport-boot-screen { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; color: #a7c47d; background: #0a100c; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.boot-grid { position: absolute; inset: 0; opacity: .32; background-image: linear-gradient(rgb(167 196 125 / 7%) 1px, transparent 1px), linear-gradient(90deg, rgb(167 196 125 / 7%) 1px, transparent 1px); background-size: 34px 34px; mask-image: radial-gradient(ellipse at center, #000 0%, transparent 76%); }
+.boot-grid::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 5px, rgb(167 196 125 / 3%) 6px 7px); }
+.boot-sweep { position: absolute; inset: -20% 0 auto; height: 25%; background: linear-gradient(180deg, transparent, rgb(167 196 125 / 11%), transparent); animation: boot-sweep 4.8s ease-in-out infinite; }
+.boot-reticle { position: relative; width: min(32vw, 260px); aspect-ratio: 1; border: 1px solid rgb(167 196 125 / 20%); border-radius: 50%; opacity: .82; animation: boot-reticle-pulse 3.4s ease-in-out infinite; }
+.boot-reticle::before, .boot-reticle::after { content: ''; position: absolute; background: rgb(167 196 125 / 42%); }
+.boot-reticle::before { top: 50%; left: -15%; width: 130%; height: 1px; }
+.boot-reticle::after { left: 50%; top: -15%; width: 1px; height: 130%; }
+.boot-reticle span, .boot-reticle i, .boot-reticle b, .boot-reticle em { position: absolute; display: block; width: 16px; height: 16px; border-color: #a7c47d; border-style: solid; }
+.boot-reticle span { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.boot-reticle i { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.boot-reticle b { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; }
+.boot-reticle em { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+.boot-status { position: absolute; left: 18px; right: 18px; display: flex; justify-content: space-between; gap: 16px; color: #71806d; font-size: .62rem; letter-spacing: .16em; }
+.boot-status--top { top: 18px; }
+.boot-status--bottom { bottom: 18px; color: #50614f; }
+.boot-center { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.boot-center strong { color: #d9dfcb; font-size: .84rem; letter-spacing: .2em; }
+.boot-center small { color: #71806d; font-size: .58rem; letter-spacing: .12em; }
+.boot-signal { color: #e39a2d; font-size: .9rem; line-height: 1; animation: boot-signal 1.8s steps(2, end) infinite; }
+@keyframes boot-sweep { 0%, 100% { transform: translateY(-20%); opacity: 0; } 20%, 75% { opacity: 1; } 90% { transform: translateY(480%); opacity: 0; } }
+@keyframes boot-reticle-pulse { 0%, 100% { transform: scale(.96); opacity: .55; } 50% { transform: scale(1); opacity: .9; } }
+@keyframes boot-signal { 50% { opacity: .25; } }
 .app-panel h2 { margin: 0 0 8px; color: var(--accent-olive); font-size: 0.7rem; letter-spacing: 1.4px; text-transform: uppercase; }
 .app-panel h2:not(:first-child) { margin-top: 18px; }
 .control-row { display: flex; gap: 6px; margin-bottom: 4px; }
