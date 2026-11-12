@@ -8,6 +8,30 @@ import { bindBounds, buildBatches, buildMatrices, skinBatches, Renderer } from '
 import { ModelTree } from '../ui/models/ModelTree';
 
 type RenderOptions = { wire: boolean; textured: boolean; light: boolean };
+async function collectDroppedFiles(event: DragEvent): Promise<File[]> {
+  const items = event.dataTransfer?.items;
+  if (!items?.length || typeof items[0].webkitGetAsEntry !== 'function') return Array.from(event.dataTransfer?.files ?? []);
+  const collected: File[] = [];
+  const walk = async (entry: FileSystemEntry): Promise<void> => {
+    if (entry.isFile) {
+      const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
+      collected.push(file);
+      return;
+    }
+    if (!entry.isDirectory) return;
+    const reader = (entry as FileSystemDirectoryEntry).createReader();
+    let batch = await new Promise<FileSystemEntry[]>((resolve) => reader.readEntries(resolve));
+    while (batch.length) {
+      for (const child of batch) await walk(child);
+      batch = await new Promise<FileSystemEntry[]>((resolve) => reader.readEntries(resolve));
+    }
+  };
+  for (let index = 0; index < items.length; index += 1) {
+    const entry = items[index].webkitGetAsEntry();
+    if (entry) await walk(entry);
+  }
+  return collected;
+}
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -89,7 +113,7 @@ return () => { window.removeEventListener('resize', resize); resizeObserver.disc
   useEffect(() => {
     const over = (event: DragEvent) => { event.preventDefault(); document.body.classList.add('dragging'); };
     const leave = (event: DragEvent) => { event.preventDefault(); if (event.target === document.body) document.body.classList.remove('dragging'); };
-const drop = async (event: DragEvent) => { event.preventDefault(); document.body.classList.remove('dragging'); const files = Array.from(event.dataTransfer?.files ?? []); if (files.length) await ingestFiles(files).then(applyAssets).catch((error: unknown) => setStatus(`error: ${error instanceof Error ? error.message : 'could not read dropped files'}`)); };
+const drop = async (event: DragEvent) => { event.preventDefault(); document.body.classList.remove('dragging'); const files = await collectDroppedFiles(event); if (files.length) await ingestFiles(files).then(applyAssets).catch((error: unknown) => setStatus(`error: ${error instanceof Error ? error.message : 'could not read dropped files'}`)); };
     document.addEventListener('dragover', over);
     document.addEventListener('dragleave', leave);
     document.addEventListener('drop', drop);
