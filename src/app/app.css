@@ -62,6 +62,11 @@ button { cursor: pointer; }
 .empty-state { color: #7d8874; font-size: 0.8rem; line-height: 1.5; }
 .model-tree { display: flex; flex-direction: column; gap: 0; margin-top: 10px; border-top: 1px solid #364536; padding-top: 6px; }
 .app-panel--right .model-tree { flex: 1; min-height: 0; overflow-y: auto; }
+.model-tree { scrollbar-width: thin; scrollbar-color: #607653 #1f241f; }
+.model-tree::-webkit-scrollbar { width: 9px; }
+.model-tree::-webkit-scrollbar-track { background: #1f241f; border-left: 1px solid #2d392f; }
+.model-tree::-webkit-scrollbar-thumb { background: #607653; border: 2px solid #1f241f; border-radius: 6px; }
+.model-tree::-webkit-scrollbar-thumb:hover { background: #8fa87c; }
 .tree-row { width: 100%; display: flex; align-items: center; gap: 5px; overflow: hidden; border: 0; border-radius: 5px; padding: 3px 6px; color: #c8c6b0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 0.83rem; line-height: 1.5; }
 .tree-row:hover, .tree-row:focus-visible { background: #313a31; outline: 2px solid #e39a2d; outline-offset: 1px; }
 .tree-row--selected { color: #f2f7e2; background: #3c5c2e; }

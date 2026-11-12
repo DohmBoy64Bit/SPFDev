@@ -207,7 +207,7 @@ export class Renderer
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, image.width, image.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, image.rgba);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
@@ -227,6 +227,8 @@ export class Renderer
     gl.viewport(0, 0, w, h);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+    const fitScale = Math.min(Math.max(1, h / Math.max(w, 1)), 2.25);
+    const fitDist = camera.dist * fitScale;
     const cy = Math.cos(camera.yaw);
     const sy = Math.sin(camera.yaw);
     const cp = Math.cos(camera.pitch);
@@ -235,10 +237,10 @@ export class Renderer
     const cyy = camera.center[1] + camera.panY;
     const cz = camera.center[2];
 
-    const eye = [cx + camera.dist * cp * cy, cyy + camera.dist * sp, cz + camera.dist * cp * sy];
+    const eye = [cx + fitDist * cp * cy, cyy + fitDist * sp, cz + fitDist * cp * sy];
 
     lookAt(this.view, eye, [cx, cyy, cz], [0, 1, 0]);
-    perspective(this.proj, 0.9, w / h, Math.max(camera.dist * 0.01, 0.01), camera.dist + camera.radius * 10 + 100);
+    perspective(this.proj, 0.9, w / h, Math.max(fitDist * 0.01, 0.01), fitDist + camera.radius * 10 + 100);
     multiply(this.viewProj, this.proj, this.view);
 
     gl.useProgram(this.prog);

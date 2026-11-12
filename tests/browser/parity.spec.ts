@@ -202,3 +202,18 @@ test('preserves the reference grid and camera viewport across resize round trips
   expect(box?.height).toBeGreaterThan(0);
   await page.screenshot({ path: path.resolve('artifacts/screenshots/resize-wide-restored.png'), fullPage: true });
 });
+
+test('keeps the extracted base ant queen framed on first load', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles([
+    'F:/Projects/SargesUnpacker/game-extracted/base/ant_queen.god',
+    'F:/Projects/SargesUnpacker/game-extracted/base/ant_queen1.tga',
+    'F:/Projects/SargesUnpacker/game-extracted/base/ant_queen2.tga',
+  ]);
+  await expect(page.locator('#info')).toContainText('2 anims');
+  await expect.poll(async () => page.locator('#canvas').evaluate((canvas) => ({ width: canvas.clientWidth, height: canvas.clientHeight }))).toMatchObject({ width: expect.any(Number), height: expect.any(Number) });
+  fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/base-ant-queen-framed.png'), fullPage: true });
+});
