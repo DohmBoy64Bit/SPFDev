@@ -198,7 +198,6 @@ applyAssets(assets);
     <main className="app-shell" aria-labelledby="app-title">
       <header className="app-header">
 <div className="header-brand"><span className="header-kicker">SPF / OPERATIONS TABLE</span><h1 id="app-title">Sarge&apos;s Plastic Forge</h1></div>
-        <p id="model-label">{label}</p>
 <p className="header-model-count">{loadedModels.length ? loadedModels.length + (loadedModels.length === 1 ? ' model loaded' : ' models loaded') : 'no models loaded'}</p>
 </header>
       <aside className="app-panel app-panel--left" aria-label="View and playback controls">
