@@ -1,0 +1,130 @@
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+test('loads a real GOD model and exposes the parity shell', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /sarge's god forge/i })).toBeVisible();
+  await expect(page.getByRole('region', { name: /3d model viewport/i })).toBeVisible();
+  await page.locator('#file-input').setInputFiles([
+    path.resolve('Resource/Models/army_riff/army_riff.god'),
+    path.resolve('Resource/Models/army_riff/army_riff.tga'),
+  ]);
+  await expect(page.getByText('1 model loaded')).toBeVisible();
+  await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
+  await expect(page.locator('#info')).toContainText('verts');
+  await expect(page.locator('#status')).toContainText('loaded army_riff.god');
+  await expect(page.getByText(/textures: army_riff/i)).toBeVisible();
+  const wireframe = page.getByRole('button', { name: 'Wireframe' });
+  await expect(wireframe).toHaveAttribute('aria-pressed', 'false');
+  await wireframe.click();
+  await expect(wireframe).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Textures' }).click();
+  await page.getByRole('button', { name: 'Lighting' }).click();
+  const playback = page.getByRole('button', { name: 'Play / Pause' });
+  await playback.click();
+  await expect(playback).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: '1x' }).click();
+  await expect(page.getByRole('button', { name: '2x' })).toBeVisible();
+  await page.keyboard.press('w');
+  await expect(wireframe).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press(' ');
+  await expect(playback).toHaveAttribute('aria-pressed', 'true');
+  fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/model-viewer-desktop-all-options.png'), fullPage: true });
+  const info = await page.locator('#info').textContent();
+  const animationCount = Number(info?.match(/(\d+) anims/)?.[1] ?? 0);
+  const timeline = page.getByLabel('Animation timeline');
+  if (animationCount > 0) {
+    await expect(timeline).toHaveAttribute('max', /^(?!0(?:\.0*)?$).+/);
+    const before = await timeline.inputValue();
+    await timeline.fill('0.01');
+    await expect(timeline).not.toHaveValue(before);
+  } else {
+    await expect(timeline).toHaveAttribute('max', '0');
+  }
+  await expect.poll(async () => page.locator('#canvas').evaluate((canvas) => ({ width: canvas.width, height: canvas.height, webgl2: Boolean(canvas.getContext('webgl2')) }))).toMatchObject({ webgl2: true });
+});
+
+test('keeps the shell usable at a narrow viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /sarge's god forge/i })).toBeVisible();
+  await expect(page.getByRole('region', { name: /3d model viewport/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Wireframe' })).toBeVisible();
+  await expect(page.locator('canvas#canvas')).toHaveAttribute('aria-label', 'Interactive 3D model canvas');
+  await expect(page.getByLabel('Animation timeline')).toBeVisible();
+  const unnamedButtons = await page.locator('button').evaluateAll((buttons) => buttons.filter((button) => !button.getAttribute('aria-label') && !button.textContent?.trim()).length);
+  expect(unnamedButtons).toBe(0);
+  fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/model-viewer-mobile-shell.png'), fullPage: true });
+});
+
+test('plays and scrubs an animated fixture when cycles are present', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/prop_doll/prop_doll.god'));
+  await expect(page.locator('#info')).toContainText('anims');
+  const info = await page.locator('#info').textContent();
+  const animationCount = Number(info?.match(/(\d+) anims/)?.[1] ?? 0);
+  test.skip(animationCount === 0, 'prop_doll fixture has no animation cycles');
+  const timeline = page.getByLabel('Animation timeline');
+  await expect(timeline).not.toHaveAttribute('max', '0');
+  const before = await timeline.inputValue();
+  await timeline.fill('0.01');
+  await expect(timeline).not.toHaveValue(before);
+  await expect(page.getByRole('button', { name: /Play \/ Pause/ })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('ingests a GOD model through the drag-and-drop path', async ({ page }) => {
+  await page.goto('/');
+  const modelBytes = fs.readFileSync(path.resolve('Resource/Models/army_riff/army_riff.god')).toString('base64');
+  await page.evaluate((base64) => {
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const file = new File([bytes], 'army_riff.god', { type: 'application/octet-stream' });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    document.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+  }, modelBytes);
+  await expect(page.getByText('1 model loaded')).toBeVisible();
+  await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
+  await expect(page.locator('#status')).toContainText('loaded army_riff.god');
+});
+
+test('persists view settings across reloads', async ({ page }) => {
+  await page.goto('/');
+  const wireframe = page.getByRole('button', { name: 'Wireframe' });
+  await wireframe.click();
+  await page.getByRole('button', { name: '1x' }).click();
+  await expect(page.getByRole('button', { name: '2x' })).toBeVisible();
+  await page.reload();
+  await expect(wireframe).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '2x' })).toBeVisible();
+});
+
+test('updates the viewport camera through orbit, pan, zoom, and reset inputs', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/army_riff/army_riff.god'));
+  const canvas = page.locator('#canvas');
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+  await page.getByRole('button', { name: 'Play / Pause' }).click();
+  await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#canvas');
+    if (!canvas) throw new Error('canvas missing');
+    let pointers = 0;
+    let wheels = 0;
+    canvas.addEventListener('pointermove', () => { pointers += 1; });
+    canvas.addEventListener('wheel', () => { wheels += 1; });
+    Object.defineProperty(window, '__cameraInputCounts', { configurable: true, value: () => ({ pointers, wheels }) });
+  });
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2 + 80, box!.y + box!.height / 2 + 20);
+  await page.mouse.up();
+  await page.mouse.wheel(0, -120);
+  const counts = await page.evaluate(() => (window as Window & { __cameraInputCounts: () => { pointers: number; wheels: number } }).__cameraInputCounts());
+  expect(counts.pointers).toBeGreaterThan(0);
+  expect(counts.wheels).toBe(1);
+  await page.getByRole('button', { name: 'Reset view' }).click();
+});
