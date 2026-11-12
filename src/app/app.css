@@ -115,6 +115,11 @@ button { cursor: pointer; }
 .asset-list-empty { padding: 4px 6px; color: var(--text-muted); font-size: 0.76rem; }
 .asset-section--animation p { margin: 0; color: var(--text-muted); font-size: 0.74rem; line-height: 1.4; }
 .cycles { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; flex: 1; min-height: 60px; padding-right: 2px; }
+.cycles { scrollbar-width: thin; scrollbar-color: #607653 #1f241f; }
+.cycles::-webkit-scrollbar { width: 9px; }
+.cycles::-webkit-scrollbar-track { background: #1f241f; border-left: 1px solid #2d392f; }
+.cycles::-webkit-scrollbar-thumb { background: #607653; border: 2px solid #1f241f; border-radius: 6px; }
+.cycles::-webkit-scrollbar-thumb:hover { background: #8fa87c; }
 .cycle-btn { text-align: left; padding: 6px 10px; font-size: 0.83rem; }
 .cycle-btn[aria-pressed="true"] { background: var(--selected-green); border-color: var(--selected-border); color: #f2f7e2; }
 .model-tree { display: flex; flex-direction: column; gap: 0; margin-top: 10px; border-top: 1px solid #364536; padding-top: 6px; }
