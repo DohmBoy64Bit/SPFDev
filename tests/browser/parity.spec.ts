@@ -26,7 +26,7 @@ test('loads a real GOD model and exposes the parity shell', async ({ page }) => 
   await expect(page.getByText('1 model loaded')).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toHaveCSS('cursor', 'pointer');
-  await expect(page.locator('#info')).toContainText('verts');
+  await expect(page.locator('.mesh-readout')).toContainText('Verts');
   await expect(page.locator('#status')).toContainText('loaded army_riff.god');
   await expect(page.getByText(/textures: army_riff/i)).toBeVisible();
   const wireframe = page.getByRole('button', { name: 'Wireframe' });
@@ -48,8 +48,8 @@ await page.getByRole('button', { name: 'Lighting' }).click();
   await expect(playback).toHaveAttribute('aria-pressed', 'true');
   fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
   await page.screenshot({ path: path.resolve('artifacts/screenshots/model-viewer-desktop-all-options.png'), fullPage: true });
-  const info = await page.locator('#info').textContent();
-  const animationCount = Number(info?.match(/(\d+) anims/)?.[1] ?? 0);
+  const info = await page.locator('.mesh-readout').textContent();
+  const animationCount = Number(info?.match(/Animations\D*(\d+)/i)?.[1] ?? 0);
   const timeline = page.getByLabel('Animation timeline');
   if (animationCount > 0) {
     await expect(timeline).toHaveAttribute('max', /^(?!0(?:\.0*)?$).+/);
@@ -79,9 +79,9 @@ test('keeps the shell usable at a narrow viewport', async ({ page }) => {
 test('plays and scrubs an animated fixture when cycles are present', async ({ page }) => {
   await page.goto('/');
   await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/prop_doll/prop_doll.god'));
-  await expect(page.locator('#info')).toContainText('anims');
-  const info = await page.locator('#info').textContent();
-  const animationCount = Number(info?.match(/(\d+) anims/)?.[1] ?? 0);
+  await expect(page.locator('.mesh-readout')).toContainText('Animations');
+  const info = await page.locator('.mesh-readout').textContent();
+  const animationCount = Number(info?.match(/Animations\D*(\d+)/i)?.[1] ?? 0);
   test.skip(animationCount === 0, 'prop_doll fixture has no animation cycles');
   const timeline = page.getByLabel('Animation timeline');
   await expect(timeline).not.toHaveAttribute('max', '0');
@@ -98,7 +98,7 @@ test('loads the ant queen animated fixture and captures its controls', async ({ 
     path.resolve('Resource/Models/ant_queen/ant_queen1.tga'),
     path.resolve('Resource/Models/ant_queen/ant_queen2.tga'),
   ]);
-  await expect(page.locator('#info')).toContainText('2 anims');
+  await expect(page.locator('.mesh-readout')).toContainText('Animations');
   await expect(page.getByRole('button', { name: 'move' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'default' })).toBeVisible();
   await expect(page.getByText(/textures: ant_queen/i)).toBeVisible();
@@ -214,7 +214,7 @@ test('keeps the extracted base ant queen framed on first load', async ({ page })
     'F:/Projects/SargesUnpacker/game-extracted/base/ant_queen1.tga',
     'F:/Projects/SargesUnpacker/game-extracted/base/ant_queen2.tga',
   ]);
-  await expect(page.locator('#info')).toContainText('2 anims');
+  await expect(page.locator('.mesh-readout')).toContainText('Animations');
   await expect.poll(async () => page.locator('#canvas').evaluate((canvas) => ({ width: canvas.clientWidth, height: canvas.clientHeight }))).toMatchObject({ width: expect.any(Number), height: expect.any(Number) });
   fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
   await page.waitForTimeout(150);

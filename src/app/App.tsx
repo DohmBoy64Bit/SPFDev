@@ -30,7 +30,7 @@ async function collectDroppedFiles(event: DragEvent): Promise<File[]> {
     const entry = items[index].webkitGetAsEntry();
     if (entry) await walk(entry);
   }
-  return collected;
+  return collected.length ? collected : Array.from(event.dataTransfer?.files ?? []);
 }
 
 export function App() {
