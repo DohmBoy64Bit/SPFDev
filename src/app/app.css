@@ -247,7 +247,8 @@ to { opacity: 1; filter: blur(0); transform: translateX(0); box-shadow: 0 4px 14
 .help-list strong { color: var(--accent-olive); font-weight: 600; }
 .texture-modal { width: min(620px, 100%); }
 .texture-modal__content { padding: 16px 18px 20px; }
-.texture-preview-frame { display: grid; place-items: center; min-height: 220px; overflow: auto; border: 1px solid var(--control-border); border-radius: 5px; padding: 16px; background: repeating-conic-gradient(#172119 0 25%, #101710 0 50%) 50% / 18px 18px; }
+.texture-preview-frame { display: grid; place-items: center; min-height: 300px; overflow: hidden; border: 1px solid var(--control-border); border-radius: 5px; padding: 16px; background: repeating-conic-gradient(#172119 0 25%, #101710 0 50%) 50% / 18px 18px; cursor: grab; touch-action: none; }
+.texture-preview-frame:active { cursor: grabbing; }
 .texture-preview-frame canvas { display: block; width: auto; max-width: 100%; height: auto; image-rendering: pixelated; box-shadow: 0 0 0 1px #607653, 0 10px 24px rgb(0 0 0 / 45%); }
 .texture-modal__meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; color: var(--text-secondary); font-size: .74rem; }
 .texture-modal__meta strong { overflow-wrap: anywhere; color: var(--accent-olive); font-weight: 600; }

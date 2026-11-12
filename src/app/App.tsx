@@ -90,6 +90,9 @@ const textureCanvasRef = useRef<HTMLCanvasElement>(null);
   };
   const [openModal, setOpenModal] = useState<"help" | "console" | null>(null);
 const [texturePreview, setTexturePreview] = useState<TexturePreview | null>(null);
+const [textureZoom, setTextureZoom] = useState(1);
+const [texturePan, setTexturePan] = useState({ x: 0, y: 0 });
+const textureDragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
 useEffect(() => {
 if (!texturePreview || !textureCanvasRef.current) return;
 const canvas = textureCanvasRef.current;
@@ -538,7 +541,11 @@ break;
 }
 if (!bytes) return;
 const image = decodeImage(name, bytes);
-if (image) setTexturePreview({ name, image });
+if (image) {
+setTexturePreview({ name, image });
+setTextureZoom(1);
+setTexturePan({ x: 0, y: 0 });
+}
 };
 const cycle = model?.anims[cycleIndex];
   return (
@@ -992,6 +999,10 @@ const cycle = model?.anims[cycleIndex];
                     specific pack.
                   </li>
                   <li>
+                    <strong>Texture preview</strong> opens by selecting a texture
+                    from the Textures list; use the wheel to zoom and drag to pan.
+                  </li>
+                  <li>
                     Packs provide texture lookup and valid embedded .god models
                     without requiring manual extraction.
                   </li>
@@ -1069,8 +1080,46 @@ const cycle = model?.anims[cycleIndex];
               </button>
             </div>
             <div className="texture-modal__content">
-              <div className="texture-preview-frame">
-                <canvas ref={textureCanvasRef} aria-label={texturePreview.name} />
+              <div
+                className="texture-preview-frame"
+                onWheel={(event) => {
+                  event.preventDefault();
+                  setTextureZoom((value) =>
+                    Math.min(12, Math.max(0.25, value * (event.deltaY < 0 ? 1.12 : 0.89))),
+                  );
+                }}
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  textureDragRef.current = {
+                    x: event.clientX,
+                    y: event.clientY,
+                    panX: texturePan.x,
+                    panY: texturePan.y,
+                  };
+                }}
+                onPointerMove={(event) => {
+                  const drag = textureDragRef.current;
+                  if (!drag) return;
+                  setTexturePan({
+                    x: drag.panX + event.clientX - drag.x,
+                    y: drag.panY + event.clientY - drag.y,
+                  });
+                }}
+                onPointerUp={(event) => {
+                  textureDragRef.current = null;
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+                }}
+                onPointerCancel={() => {
+                  textureDragRef.current = null;
+                }}
+              >
+                <canvas
+                  ref={textureCanvasRef}
+                  aria-label={texturePreview.name}
+                  style={{
+                    transform: `translate(${texturePan.x}px, ${texturePan.y}px) scale(${textureZoom})`,
+                  }}
+                />
               </div>
               <div className="texture-modal__meta">
                 <strong>{texturePreview.name}</strong>
