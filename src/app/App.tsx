@@ -219,7 +219,7 @@ applyAssets(assets);
 
   const cycle = model?.anims[cycleIndex];
   return (
-    <main className="app-shell" aria-labelledby="app-title">
+<main className={`app-shell${assetsLoaded ? ' app-shell--assets-loaded' : ''}`} aria-labelledby="app-title">
       <header className="app-header">
 <div className="header-brand"><span className="header-kicker">SPF / OPERATIONS TABLE</span><h1 id="app-title">Sarge&apos;s Plastic Forge</h1></div>
 <p className="header-model-count">{loadedModels.length ? loadedModels.length + (loadedModels.length === 1 ? ' model loaded' : ' models loaded') : 'no models loaded'}</p>

@@ -41,6 +41,8 @@ button { cursor: pointer; }
   height: 100vh;
   padding: 8px;
 }
+.app-shell:not(.app-shell--assets-loaded) { grid-template-areas: 'header header header' 'left viewport viewport' 'footer footer footer'; }
+.app-shell--assets-loaded { grid-template-areas: 'header header header' 'left viewport right' 'footer footer footer'; }
 
 .app-header, .app-panel, .app-footer {
   border: 1px solid var(--border-olive);

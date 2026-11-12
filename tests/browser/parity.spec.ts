@@ -80,9 +80,11 @@ test('reveals asset intelligence after assets load', async ({ page }) => {
 await page.goto('/');
 const panel = page.getByRole('complementary', { name: 'Asset intelligence' });
 await expect(panel).toHaveCount(0);
+await expect(page.locator('.app-shell')).toHaveCSS('grid-template-areas', '"header header header" "left viewport viewport" "footer footer footer"');
 await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/army_riff/army_riff.god'));
 await expect(panel).toBeVisible();
 await expect(panel).toHaveClass(/app-panel--right--visible/);
+await expect(page.locator('.app-shell')).toHaveCSS('grid-template-areas', '"header header header" "left viewport right" "footer footer footer"');
 await expect(panel).toHaveCSS('animation-name', 'asset-panel-in');
 });
 test('plays and scrubs an animated fixture when cycles are present', async ({ page }) => {
