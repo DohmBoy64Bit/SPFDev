@@ -59,7 +59,7 @@ button { cursor: pointer; }
 #model-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #info { color: #95a58e; font-size: 0.78rem; white-space: nowrap; }
 .app-header #info { display: none; }
-.header-model-count { color: var(--text-muted); font-size: 0.74rem; white-space: nowrap; }
+.header-model-count { flex: 1; margin: 0; color: var(--text-muted); font-size: 0.74rem; text-align: right; white-space: nowrap; }
 .app-panel { min-height: 0; padding: 12px; }
 .app-panel--left { grid-area: left; display: flex; flex-direction: column; overflow-y: auto; }
 .app-panel--right { grid-area: right; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
