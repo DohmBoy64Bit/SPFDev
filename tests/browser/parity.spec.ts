@@ -25,6 +25,7 @@ test('loads a real GOD model and exposes the parity shell', async ({ page }) => 
   ]);
   await expect(page.getByText('1 model loaded')).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
+  await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toHaveCSS('cursor', 'pointer');
   await expect(page.locator('#info')).toContainText('verts');
   await expect(page.locator('#status')).toContainText('loaded army_riff.god');
   await expect(page.getByText(/textures: army_riff/i)).toBeVisible();

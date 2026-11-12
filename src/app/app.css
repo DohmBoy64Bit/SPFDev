@@ -76,7 +76,7 @@ button { cursor: pointer; }
 .model-tree::-webkit-scrollbar-track { background: #1f241f; border-left: 1px solid #2d392f; }
 .model-tree::-webkit-scrollbar-thumb { background: #607653; border: 2px solid #1f241f; border-radius: 6px; }
 .model-tree::-webkit-scrollbar-thumb:hover { background: #8fa87c; }
-.tree-row { width: 100%; display: flex; align-items: center; gap: 5px; overflow: hidden; border: 0; border-radius: 5px; padding: 3px 6px; color: #c8c6b0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 0.83rem; line-height: 1.5; }
+.tree-row { width: 100%; display: flex; align-items: center; gap: 5px; overflow: hidden; border: 0; border-radius: 5px; padding: 3px 6px; color: #c8c6b0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 0.83rem; line-height: 1.5; cursor: pointer; user-select: none; }
 .tree-row:hover, .tree-row:focus-visible { background: #313a31; outline: none; }
 .tree-row--selected { color: #f2f7e2; background: #3c5c2e; }
 .tree-folder { margin: 0; }
