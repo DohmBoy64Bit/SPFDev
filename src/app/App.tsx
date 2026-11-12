@@ -196,7 +196,7 @@ applyAssets(assets);
   return (
     <main className="app-shell" aria-labelledby="app-title">
       <header className="app-header">
-        <h1 id="app-title">Sarge&apos;s GOD Forge <span>(.god)</span></h1>
+        <h1 id="app-title">Sarge&apos;s Plastic Forge <span>(.god)</span></h1>
         <p id="model-label">{label}</p>
         <p id="info">{model ? `MeshRoot ${model.version}.0   ${model.numVerts} verts   ${model.numFaces} faces   ${model.buckys.length} buckets   ${model.anims.length} anims` : 'drop a .god file to begin'}</p>
       </header>

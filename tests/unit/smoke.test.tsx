@@ -7,7 +7,7 @@ describe('application shell', () => {
   it('exposes the reference viewer regions', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /sarge's god forge/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /sarge's plastic forge/i })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /3d model viewport/i })).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Wireframe' })).toBeInTheDocument();

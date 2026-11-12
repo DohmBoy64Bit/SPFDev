@@ -17,7 +17,7 @@ function recursiveFiles(root: string, extension: string) {
 
 test('loads a real GOD model and exposes the parity shell', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /sarge's god forge/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /sarge's plastic forge/i })).toBeVisible();
   await expect(page.getByRole('region', { name: /3d model viewport/i })).toBeVisible();
   await page.locator('#file-input').setInputFiles([
     path.resolve('Resource/Models/army_riff/army_riff.god'),
@@ -65,7 +65,7 @@ await page.getByRole('button', { name: 'Lighting' }).click();
 test('keeps the shell usable at a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 900 });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /sarge's god forge/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /sarge's plastic forge/i })).toBeVisible();
   await expect(page.getByRole('region', { name: /3d model viewport/i })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Wireframe' })).toBeVisible();
   await expect(page.locator('canvas#canvas')).toHaveAttribute('aria-label', 'Interactive 3D model canvas');
