@@ -89,10 +89,17 @@ await expect(panel).toHaveCSS('animation-name', 'asset-panel-in');
 });
 test('shows the field tablet boot screen before a model loads', async ({ page }) => {
 await page.goto('/');
+await expect(page.getByText('drop a .god file, a folder of models, or textures / base.x')).toHaveCount(0);
+await expect(page.locator('.header-waiting')).toContainText('AWAITING SIGNAL LINK');
+await expect(page.locator('.header-waiting-pulse')).toHaveCSS('animation-name', 'header-signal-pulse');
 const boot = page.locator('.viewport-boot-screen');
 await expect(boot).toBeVisible();
 await expect(boot).toContainText('FIELD TABLET');
 await expect(boot.locator('.boot-reticle')).toBeVisible();
+await expect(boot.locator('.boot-blip')).toHaveCount(8);
+await expect(boot.locator('.boot-signal')).toHaveCount(0);
+await expect(boot.locator('.boot-blip').first()).toHaveCSS('animation-name', 'boot-blip-patrol');
+await expect(boot.locator('.boot-blip').first()).toHaveCSS('animation-timing-function', 'linear');
 await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/army_riff/army_riff.god'));
 await expect(boot).toHaveCount(0);
 });

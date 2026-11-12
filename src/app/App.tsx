@@ -45,7 +45,7 @@ export function App() {
 const [loadedModels, setLoadedModels] = useState<LoadedModel[]>([]);
 const [assetsLoaded, setAssetsLoaded] = useState(false);
 const [selectedPath, setSelectedPath] = useState('');
-  const [status, setStatus] = useState('drop a .god file, a folder of models, or textures / base.x');
+const [status, setStatus] = useState('');
   const [textureHint, setTextureHint] = useState('textures: none');
   const [cycleIndex, setCycleIndex] = useState(0);
   const [frame, setFrame] = useState(0);
@@ -222,7 +222,7 @@ applyAssets(assets);
 <main className={`app-shell${assetsLoaded ? ' app-shell--assets-loaded' : ''}`} aria-labelledby="app-title">
       <header className="app-header">
 <div className="header-brand"><span className="header-kicker">SPF / OPERATIONS TABLE</span><h1 id="app-title">Sarge&apos;s Plastic Forge</h1></div>
-<p className="header-model-count">{loadedModels.length ? loadedModels.length + (loadedModels.length === 1 ? ' model loaded' : ' models loaded') : 'no models loaded'}</p>
+<p className="header-model-count">{loadedModels.length ? loadedModels.length + (loadedModels.length === 1 ? ' model loaded' : ' models loaded') : <span className="header-waiting">AWAITING SIGNAL LINK <span className="header-waiting-pulse" aria-hidden="true">•••</span></span>}</p>
 </header>
       <aside className="app-panel app-panel--left" aria-label="View and playback controls">
 <div className="panel-title"><span className="panel-index">01</span><h2>Orders</h2></div>
@@ -243,8 +243,9 @@ applyAssets(assets);
           <div className="boot-grid" aria-hidden="true" />
           <div className="boot-sweep" aria-hidden="true" />
           <div className="boot-reticle" aria-hidden="true"><span /><i /><b /><em /></div>
+          <div className="boot-orbit" aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <i className={`boot-blip boot-blip--${index % 3 === 0 ? 'signal' : 'green'}`} key={index} />)}</div>
           <div className="boot-status boot-status--top"><span>FIELD TABLET / MK-IV</span><span>LINK 00:00:00</span></div>
-          <div className="boot-center"><span className="boot-signal">●</span><strong>AWAITING ASSET</strong><small>LOAD A .GOD MODEL OR .X PACK TO BEGIN</small></div>
+          <div className="boot-center"><strong>AWAITING ASSET</strong><small>LOAD A .GOD MODEL OR .X PACK TO BEGIN</small></div>
           <div className="boot-status boot-status--bottom"><span>SYS READY</span><span>OPTICAL CHANNEL OPEN</span><span>WEBGL2 / STANDBY</span></div>
         </div>}
       </section>
