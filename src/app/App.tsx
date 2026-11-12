@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import type { AnimationCycle, Model } from "../domain/model";
+import type { DecodedImage } from "../domain/formats";
 import { ingestFiles, firstModel, loadStatus } from "../application/ingestion";
 import { advanceAnimationFrame } from "../application/animation";
 import type { LoadedModel } from "../application/ingestion";
@@ -17,6 +18,7 @@ import { ModelTree } from "../ui/models/ModelTree";
 type RenderOptions = { wire: boolean; textured: boolean; light: boolean };
 type LogLevel = "info" | "warn" | "error";
 type LogEntry = { time: string; level: LogLevel; message: string };
+type TexturePreview = { name: string; image: DecodedImage };
 async function collectDroppedFiles(event: DragEvent): Promise<File[]> {
   const items = event.dataTransfer?.items;
   if (!items?.length || typeof items[0].webkitGetAsEntry !== "function")
@@ -53,6 +55,7 @@ async function collectDroppedFiles(event: DragEvent): Promise<File[]> {
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+const textureCanvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<InstanceType<typeof Renderer> | null>(null);
   const modelRef = useRef<Model | null>(null);
   const batchesRef = useRef<ReturnType<typeof buildBatches>>([]);
@@ -86,6 +89,21 @@ export function App() {
     logEvent(message, level);
   };
   const [openModal, setOpenModal] = useState<"help" | "console" | null>(null);
+const [texturePreview, setTexturePreview] = useState<TexturePreview | null>(null);
+useEffect(() => {
+if (!texturePreview || !textureCanvasRef.current) return;
+const canvas = textureCanvasRef.current;
+canvas.width = texturePreview.image.width;
+canvas.height = texturePreview.image.height;
+const context = canvas.getContext("2d");
+if (!context) return;
+const imageData = context.createImageData(
+texturePreview.image.width,
+texturePreview.image.height,
+);
+imageData.data.set(texturePreview.image.rgba);
+context.putImageData(imageData, 0, 0);
+}, [texturePreview]);
   const [selectedPath, setSelectedPath] = useState("");
   const [status, setStatus] = useState("");
   const [textureHint, setTextureHint] = useState("textures: none");
@@ -499,7 +517,30 @@ export function App() {
     }
   };
 
-  const cycle = model?.anims[cycleIndex];
+const openTexturePreview = (textureKey: string) => {
+const uploaded = texturesRef.current.get(textureKey);
+let name = uploaded?.name ?? `${textureKey}.tga`;
+let bytes = uploaded?.bytes;
+if (!bytes) {
+for (const pack of packsRef.current) {
+bytes =
+packExtract(pack, `${textureKey}.tga`) ??
+packExtract(pack, `${textureKey}.bmp`) ??
+undefined;
+if (bytes) {
+name = pack.entries.find((entry) =>
+entry.name.toLowerCase() === `${textureKey}.tga` ||
+entry.name.toLowerCase() === `${textureKey}.bmp`,
+)?.name ?? name;
+break;
+}
+}
+}
+if (!bytes) return;
+const image = decodeImage(name, bytes);
+if (image) setTexturePreview({ name, image });
+};
+const cycle = model?.anims[cycleIndex];
   return (
     <main
       className={`app-shell${assetsLoaded ? " app-shell--assets-loaded" : ""}`}
@@ -824,9 +865,9 @@ export function App() {
                 .split(", ")
                 .filter(Boolean)
                 .map((texture) => (
-                  <div className="asset-list-row" role="option" key={texture}>
+<button className="asset-list-row asset-list-row--button" role="option" type="button" aria-selected="false" key={texture} onClick={() => openTexturePreview(texture)}>
                     {texture}
-                  </div>
+</button>
                 ))}
               {!model && <div className="asset-list-empty">none loaded</div>}
             </div>
@@ -994,6 +1035,50 @@ export function App() {
                 </p>
               </div>
             )}
+          </section>
+        </div>
+      )}
+      {texturePreview && (
+        <div
+          className="modal-backdrop modal-backdrop--refactored"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setTexturePreview(null);
+          }}
+        >
+          <section
+            className="field-modal field-modal--refactored texture-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Texture preview ${texturePreview.name}`}
+          >
+            <div className="field-modal__header">
+              <div>
+                <span className="field-modal__kicker">SPF / ASSET ANALYSIS</span>
+                <h2>Texture preview</h2>
+              </div>
+              <button
+                className="button--icon field-modal__close"
+                type="button"
+                aria-label="Close texture preview"
+                onClick={() => setTexturePreview(null)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+            <div className="texture-modal__content">
+              <div className="texture-preview-frame">
+                <canvas ref={textureCanvasRef} aria-label={texturePreview.name} />
+              </div>
+              <div className="texture-modal__meta">
+                <strong>{texturePreview.name}</strong>
+                <span>
+                  {texturePreview.image.width} × {texturePreview.image.height} px
+                </span>
+              </div>
+            </div>
           </section>
         </div>
       )}
