@@ -88,8 +88,7 @@ button { cursor: pointer; }
 .app-panel--right .model-count { display: none; }
 .asset-section { margin-top: 10px; }
 .asset-section h3 { margin: 0 0 5px; color: var(--accent-olive); font-size: 0.68rem; letter-spacing: 1.2px; text-transform: uppercase; }
-.asset-section--readout { margin-top: 14px; }
-.asset-section[aria-labelledby="textures-title"] { margin-top: 14px; }
+.asset-section--readout { margin-top: 8px; }
 .mesh-readout { margin: 0; border: 1px solid var(--control-border); border-radius: 5px; background: #171f18; padding: 3px; }
 .mesh-readout div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid #2d392f; padding: 4px 6px; }
 .mesh-readout div:last-child { border-bottom: 0; }
