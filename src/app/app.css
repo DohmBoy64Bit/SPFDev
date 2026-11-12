@@ -137,6 +137,8 @@ button { cursor: pointer; }
 .panel-title h2 { margin: 0; }
 .panel-index { color: var(--accent-signal); font-size: 0.62rem; font-weight: 700; letter-spacing: 1.2px; }
 .file-actions--orders { margin-top: 0; margin-bottom: 10px; }
+.file-actions--orders { gap: 6px; }
+.file-actions--orders .file-button[for="file-input"] { order: -1; }
 .asset-readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; border-block: 1px solid #364536; margin: 10px 0 4px; padding: 8px 0; font-size: 0.68rem; }
 .asset-readout span { color: var(--text-muted); letter-spacing: 1px; }
 .asset-readout strong { overflow: hidden; color: var(--text-secondary); font-size: 0.7rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
