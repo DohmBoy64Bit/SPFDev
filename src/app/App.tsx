@@ -43,6 +43,7 @@ export function App() {
   const cameraRef = useRef({ yaw: 0.7, pitch: 0.35, dist: 5, panX: 0, panY: 0, radius: 1, center: [0, 0, 0] });
   const [model, setModel] = useState<Model | null>(null);
 const [loadedModels, setLoadedModels] = useState<LoadedModel[]>([]);
+const [assetsLoaded, setAssetsLoaded] = useState(false);
 const [selectedPath, setSelectedPath] = useState('');
   const [status, setStatus] = useState('drop a .god file, a folder of models, or textures / base.x');
   const [textureHint, setTextureHint] = useState('textures: none');
@@ -86,6 +87,7 @@ setStatus(`loaded ${selected.path}`);
 };
 const applyAssets = (assets: Awaited<ReturnType<typeof ingestFiles>>) => {
 const selected = firstModel(assets);
+setAssetsLoaded(assets.models.length > 0 || assets.textures.size > 0 || assets.packs.length > 0);
 setLoadedModels(assets.models);
 texturesRef.current = assets.textures;
 packsRef.current = assets.packs;
@@ -239,13 +241,14 @@ applyAssets(assets);
         <canvas ref={canvasRef} id="canvas" aria-label="Interactive 3D model canvas" />
         {!model && <div className="viewport-placeholder">Awaiting model deployment</div>}
       </section>
-      <aside className="app-panel app-panel--right" aria-label="Loaded models">
+{assetsLoaded && <aside className="app-panel app-panel--right app-panel--right--visible" aria-label="Asset intelligence">
 <div className="panel-title"><span className="panel-index">02</span><h2>Asset intelligence</h2></div>
 <section className="asset-section asset-section--readout" aria-labelledby="mesh-title"><h3 id="mesh-title">Mesh data</h3>{model ? <dl className="mesh-readout"><div><dt>MeshRoot</dt><dd>{model.version}.0</dd></div><div><dt>Verts</dt><dd>{model.numVerts}</dd></div><div><dt>Faces</dt><dd>{model.numFaces}</dd></div><div><dt>Buckets</dt><dd>{model.buckys.length}</dd></div><div><dt>Animations</dt><dd>{model.anims.length}</dd></div></dl> : <p className="asset-list-empty">no mesh loaded</p>}</section>
 <section className="asset-section" aria-labelledby="textures-title"><h3 id="textures-title">Textures</h3><div className="asset-list" role="listbox" aria-label="Loaded textures">{textureHint.replace('textures: ', '').split(', ').filter(Boolean).map((texture) => <div className="asset-list-row" role="option" key={texture}>{texture}</div>)}{!model && <div className="asset-list-empty">none loaded</div>}</div></section>
 <section className="asset-section asset-section--files" aria-labelledby="assets-title"><h3 id="assets-title">Assets</h3></section>
 <ModelTree models={loadedModels} selectedPath={selectedPath} onSelect={activateModel} />
       </aside>
+}
       <footer className="app-footer">
         <div className="footer-row"><span>{cycle ? `${cycle.name}   frame ${frame.toFixed(2)} / ${cycle.maxFrame.toFixed(2)}` : 'no animation'}</span><span id="status">{status}</span></div>
         <input aria-label="Animation timeline" type="range" min="0" max={cycle?.maxFrame ?? 0} step="0.01" value={frame} onChange={(event) => { setPlaying(false); setFrame(Number(event.target.value)); }} />

@@ -63,6 +63,11 @@ button { cursor: pointer; }
 .app-panel { min-height: 0; padding: 12px; }
 .app-panel--left { grid-area: left; display: flex; flex-direction: column; overflow-y: auto; }
 .app-panel--right { grid-area: right; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.app-panel--right--visible { animation: asset-panel-in 480ms cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes asset-panel-in {
+from { opacity: 0; filter: blur(4px); transform: translateX(18px); box-shadow: -12px 4px 24px rgb(0 0 0 / 0%); }
+to { opacity: 1; filter: blur(0); transform: translateX(0); box-shadow: 0 4px 14px rgb(0 0 0 / 50%); }
+}
 .app-viewport { grid-area: viewport; position: relative; display: grid; place-items: center; padding: 0; overflow: hidden; }
 .app-viewport canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .app-viewport canvas:active { cursor: grabbing; }
