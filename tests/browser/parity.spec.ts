@@ -29,7 +29,8 @@ test('loads a real GOD model and exposes the parity shell', async ({ page }) => 
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toHaveCSS('cursor', 'pointer');
   await expect(page.locator('.mesh-readout')).toContainText('Verts');
   await expect(page.locator('#status')).toContainText('loaded army_riff.god');
-  await expect(page.getByText(/textures: army_riff/i)).toBeVisible();
+  await expect(page.getByRole('option', { name: 'army_riff' })).toBeVisible();
+  await expect(page.getByText(/textures: army_riff/i)).toHaveCount(0);
   const wireframe = page.getByRole('button', { name: 'Wireframe' });
   await expect(wireframe).toHaveAttribute('aria-pressed', 'false');
   await wireframe.click();
@@ -131,7 +132,7 @@ test('loads the ant queen animated fixture and captures its controls', async ({ 
   await expect(page.locator('.mesh-readout')).toContainText('Animations');
   await expect(page.getByRole('button', { name: 'move' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'default' })).toBeVisible();
-  await expect(page.getByText(/textures: ant_queen/i)).toBeVisible();
+  await expect(page.getByRole('option', { name: 'ant_queen' }).first()).toBeVisible();
   await page.getByRole('button', { name: 'move' }).click();
   await page.getByRole('button', { name: 'Wireframe' }).click();
   await page.getByRole('button', { name: 'Lighting' }).click();

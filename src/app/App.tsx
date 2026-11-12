@@ -274,7 +274,7 @@ applyAssets(assets);
       <footer className="app-footer">
         <div className="footer-row"><span>{cycle ? `${cycle.name}   frame ${frame.toFixed(2)} / ${cycle.maxFrame.toFixed(2)}` : 'no animation'}</span><span id="status">{status}</span></div>
         <input aria-label="Animation timeline" type="range" min="0" max={cycle?.maxFrame ?? 0} step="0.01" value={frame} onChange={(event) => { setPlaying(false); setFrame(Number(event.target.value)); }} />
-        <div className="footer-row footer-row--hint"><span>{textureHint}</span><span>drag orbit · right drag pan · wheel zoom · [W] wire [T] tex [K] light [SPACE] play [N/P] anim [0] reset</span></div>
+        <div className="footer-row footer-row--hint"><span>drag orbit · right drag pan · wheel zoom · [W] wire [T] tex [K] light [SPACE] play [N/P] anim [0] reset</span></div>
       </footer>
     </main>
   );
