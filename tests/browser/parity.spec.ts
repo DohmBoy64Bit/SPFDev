@@ -18,6 +18,7 @@ function recursiveFiles(root: string, extension: string) {
 test('loads a real GOD model and exposes the parity shell', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /sarge's plastic forge/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /sarge's plastic forge/i })).toHaveCSS('font-family', /Stardos Stencil/);
   await expect(page.getByRole('region', { name: /3d model viewport/i })).toBeVisible();
   await page.locator('#file-input').setInputFiles([
     path.resolve('Resource/Models/army_riff/army_riff.god'),
