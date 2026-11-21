@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   TEAM_COLOR_PRESETS,
   classifyTeamColorMask,
+  classifyMaterialTeamColor,
   normalizeTeamColor,
 } from "../../src/rendering/teamColor";
 
@@ -25,5 +26,10 @@ describe("team color settings", () => {
     const off = { teamColor: null, teamFallback: false };
     expect(off.teamColor).toBeNull();
     expect(off.teamFallback).toBe(false);
+  });
+  it("classifies the GOD material teamColor flag without tinting neutral buckets", () => {
+    expect(classifyMaterialTeamColor(0)).toBe(0);
+    expect(classifyMaterialTeamColor(1)).toBe(1);
+    expect(classifyMaterialTeamColor(0xffffffff)).toBe(1);
   });
 });

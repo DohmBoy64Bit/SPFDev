@@ -182,6 +182,7 @@ function loadBucket(r, ver)
     tex0: '',
     tex1: '',
     diffuse: [1, 1, 1, 1],
+    teamColor: false,
   };
 
   if (r.peek() === MK.MATERIAL)
@@ -214,7 +215,7 @@ function loadBucket(r, ver)
       r.u32();
       r.u32();
     }
-    r.u32();
+    b.teamColor = r.u32() !== 0;
     r.u32();
     r.u32();
   }

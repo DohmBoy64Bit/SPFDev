@@ -30,3 +30,7 @@ export function classifyTeamColorMask(packedColor: number): 0 | 1 {
   const blue = (packedColor >>> 16) & 0xff;
   return red === green && green === blue ? 0 : 1;
 }
+
+export function classifyMaterialTeamColor(flag: number): 0 | 1 {
+  return flag === 0 ? 0 : 1;
+}

@@ -33,6 +33,7 @@ export interface MaterialBucket {
   tex0: string;
   tex1: string;
   diffuse: [number, number, number, number];
+teamColor: boolean;
 }
 
 export interface VertexWeight {

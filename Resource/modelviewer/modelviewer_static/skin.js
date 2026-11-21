@@ -310,6 +310,7 @@ export function buildBatches(model)
           nodeIndex: -1,
           tex: b,
           diffuse: bk ? bk.diffuse : [1, 1, 1, 1],
+materialTeamMask: bk && bk.teamColor ? 1 : 0,
             teamMask: [],
         });
       }
@@ -326,7 +327,7 @@ export function buildBatches(model)
           pick(model.uvs, ui * 2), pick(model.uvs, ui * 2 + 1)
         );
         batch.skin.push(vi < model.weights.length ? model.weights[vi] : null);
-        batch.teamMask.push(teamMask(model.colors, vi));
+batch.teamMask.push(Math.max(teamMask(model.colors, vi), batch.materialTeamMask));
       }
     }
   }
@@ -336,7 +337,7 @@ export function buildBatches(model)
     const world = matMul(node.matrix, parentWorld);
     if (node.verts && node.indices && node.indices.length)
     {
-      const b = { rest: [], skin: null, nodeIndex: node.index, tex: -1, diffuse: [1, 1, 1, 1], teamMask: [] };
+const b = { rest: [], skin: null, nodeIndex: node.index, tex: -1, diffuse: [1, 1, 1, 1], materialTeamMask: 0, teamMask: [] };
       for (let i = 0; i + 2 < node.indices.length; i += 3)
       {
         for (let k = 0; k < 3; k++)

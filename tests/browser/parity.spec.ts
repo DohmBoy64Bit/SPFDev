@@ -93,12 +93,12 @@ test('applies selectable team colors without changing the viewer layout', async 
   await expect(teamColor).toHaveValue('Off');
   await teamColor.selectOption('Green');
   await expect(teamColor).toHaveValue('Green');
-  await page.getByLabel('Tint all surfaces if no mask is present').check();
-  await expect(page.getByLabel('Tint all surfaces if no mask is present')).toBeChecked();
+  await expect(page.getByLabel('Tint all surfaces if no mask is present')).not.toBeChecked();
   fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
   await page.screenshot({ path: path.resolve('artifacts/screenshots/team-color-green.png'), fullPage: true });
   await teamColor.selectOption('Tan');
   await expect(teamColor).toHaveValue('Tan');
+  await expect(page.getByLabel('Tint all surfaces if no mask is present')).not.toBeChecked();
   await page.screenshot({ path: path.resolve('artifacts/screenshots/team-color-tan.png'), fullPage: true });
   await teamColor.selectOption('Off');
   await expect(teamColor).toHaveValue('Off');
