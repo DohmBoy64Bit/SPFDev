@@ -201,6 +201,12 @@ to { opacity: 1; filter: blur(0); transform: translateX(0); box-shadow: 0 4px 14
 .file-actions--orders { gap: 6px; }
 .utility-actions { display: flex; gap: 6px; margin-top: 2px; }
 .utility-actions .button--icon { flex: 1; }
+.team-color-control { display: grid; grid-template-columns: 1fr auto; gap: 5px 6px; align-items: center; margin: 6px 0 10px; padding: 7px; border: 1px solid #364536; border-radius: 5px; background: #171f18; }
+.team-color-control > label:first-child { color: var(--accent-olive); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.team-color-control select { min-width: 0; border: 1px solid var(--control-border); border-radius: 3px; padding: 4px 5px; color: var(--text-secondary); background: #101710; font-size: .72rem; }
+.team-color-control input[type="color"] { width: 28px; height: 25px; border: 1px solid var(--control-border); border-radius: 3px; padding: 2px; background: #101710; cursor: pointer; }
+.team-color-fallback { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 5px; color: var(--text-muted); font-size: .65rem; line-height: 1.25; }
+.team-color-fallback input { margin: 1px 0 0; accent-color: var(--accent-olive); }
 .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(5 9 6 / 76%); backdrop-filter: blur(3px); animation: modal-backdrop-in 180ms ease-out both; }
 .field-modal { width: min(520px, 100%); max-height: min(620px, 90vh); overflow: auto; border: 1px solid var(--border-olive); border-radius: 10px; color: var(--text-plastic); background: var(--panel-surface); background-image: linear-gradient(rgb(31 41 32 / 94%), rgb(19 28 21 / 98%)), url('/assets/field-instrument-panel.png'); background-size: cover, 560px 560px; box-shadow: 0 14px 36px rgb(0 0 0 / 65%); animation: modal-in 260ms cubic-bezier(.16, 1, .3, 1) both; }
 .field-modal { scrollbar-width: thin; scrollbar-color: #607653 #1f241f; }

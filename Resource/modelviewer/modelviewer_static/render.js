@@ -2,13 +2,16 @@ const VS = `#version 300 es
 in vec3 aPos;
 in vec3 aNrm;
 in vec2 aUV;
+in float aTeamMask;
 uniform mat4 uViewProj;
 out vec3 vNrm;
 out vec2 vUV;
+out float vTeamMask;
 void main()
 {
   vNrm = aNrm;
   vUV = aUV;
+  vTeamMask = aTeamMask;
   gl_Position = uViewProj * vec4(aPos, 1.0);
 }`;
 
@@ -16,12 +19,15 @@ const FS = `#version 300 es
 precision highp float;
 in vec3 vNrm;
 in vec2 vUV;
+in float vTeamMask;
 uniform vec3 uLightDir;
 uniform vec4 uDiffuse;
 uniform sampler2D uTex;
 uniform float uUseTex;
 uniform float uWire;
 uniform float uLit;
+uniform vec3 uTeamColor;
+uniform float uTeamFallback;
 out vec4 outColor;
 void main()
 {
@@ -30,6 +36,12 @@ void main()
   {
     vec4 t = texture(uTex, vUV);
     base *= t.rgb;
+  }
+  float teamMask = max(vTeamMask, uTeamFallback);
+  if (teamMask > 0.0)
+  {
+    float luminance = dot(base, vec3(0.299, 0.587, 0.114));
+    base = mix(base, luminance * uTeamColor, min(teamMask, 1.0));
   }
   if (uWire > 0.5)
   {
@@ -162,6 +174,7 @@ export class Renderer
     this.aPos = gl.getAttribLocation(prog, 'aPos');
     this.aNrm = gl.getAttribLocation(prog, 'aNrm');
     this.aUV = gl.getAttribLocation(prog, 'aUV');
+    this.aTeamMask = gl.getAttribLocation(prog, 'aTeamMask');
     this.uViewProj = gl.getUniformLocation(prog, 'uViewProj');
     this.uLightDir = gl.getUniformLocation(prog, 'uLightDir');
     this.uDiffuse = gl.getUniformLocation(prog, 'uDiffuse');
@@ -169,6 +182,8 @@ export class Renderer
     this.uUseTex = gl.getUniformLocation(prog, 'uUseTex');
     this.uWire = gl.getUniformLocation(prog, 'uWire');
     this.uLit = gl.getUniformLocation(prog, 'uLit');
+    this.uTeamColor = gl.getUniformLocation(prog, 'uTeamColor');
+    this.uTeamFallback = gl.getUniformLocation(prog, 'uTeamFallback');
 
     this.view = new Float32Array(16);
     this.proj = new Float32Array(16);
@@ -248,6 +263,9 @@ export class Renderer
     gl.uniform3f(this.uLightDir, 0.35, -0.72, 0.6);
     gl.uniform1i(this.uTex, 0);
     gl.uniform1f(this.uLit, opts.light === false ? 0 : 1);
+    const teamColor = opts.teamColor || [1, 1, 1];
+    gl.uniform3f(this.uTeamColor, teamColor[0], teamColor[1], teamColor[2]);
+gl.uniform1f(this.uTeamFallback, opts.teamColor && opts.teamFallback ? 1 : 0);
     gl.activeTexture(gl.TEXTURE0);
 
     while (this.buffers.length < skinned.length)
@@ -264,33 +282,36 @@ export class Renderer
       }
 
       const count = b.pos.length / 3;
-      if (!this.scratch || this.scratch.length < count * 8)
+      if (!this.scratch || this.scratch.length < count * 9)
       {
-        this.scratch = new Float32Array(count * 8);
+        this.scratch = new Float32Array(count * 9);
       }
 
       const verts = this.scratch;
       for (let i = 0; i < count; i++)
       {
-        verts[i * 8] = b.pos[i * 3];
-        verts[i * 8 + 1] = b.pos[i * 3 + 1];
-        verts[i * 8 + 2] = b.pos[i * 3 + 2];
-        verts[i * 8 + 3] = b.nrm[i * 3];
-        verts[i * 8 + 4] = b.nrm[i * 3 + 1];
-        verts[i * 8 + 5] = b.nrm[i * 3 + 2];
-        verts[i * 8 + 6] = b.uv[i * 2];
-        verts[i * 8 + 7] = b.uv[i * 2 + 1];
+        verts[i * 9] = b.pos[i * 3];
+        verts[i * 9 + 1] = b.pos[i * 3 + 1];
+        verts[i * 9 + 2] = b.pos[i * 3 + 2];
+        verts[i * 9 + 3] = b.nrm[i * 3];
+        verts[i * 9 + 4] = b.nrm[i * 3 + 1];
+        verts[i * 9 + 5] = b.nrm[i * 3 + 2];
+        verts[i * 9 + 6] = b.uv[i * 2];
+        verts[i * 9 + 7] = b.uv[i * 2 + 1];
+        verts[i * 9 + 8] = b.teamMask?.[i] || 0;
       }
 
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[bi]);
-      gl.bufferData(gl.ARRAY_BUFFER, verts.subarray(0, count * 8), gl.STREAM_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, verts.subarray(0, count * 9), gl.STREAM_DRAW);
 
       gl.enableVertexAttribArray(this.aPos);
-      gl.vertexAttribPointer(this.aPos, 3, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribPointer(this.aPos, 3, gl.FLOAT, false, 36, 0);
       gl.enableVertexAttribArray(this.aNrm);
-      gl.vertexAttribPointer(this.aNrm, 3, gl.FLOAT, false, 32, 12);
+      gl.vertexAttribPointer(this.aNrm, 3, gl.FLOAT, false, 36, 12);
       gl.enableVertexAttribArray(this.aUV);
-      gl.vertexAttribPointer(this.aUV, 2, gl.FLOAT, false, 32, 24);
+      gl.vertexAttribPointer(this.aUV, 2, gl.FLOAT, false, 36, 24);
+      gl.enableVertexAttribArray(this.aTeamMask);
+      gl.vertexAttribPointer(this.aTeamMask, 1, gl.FLOAT, false, 36, 32);
 
       const texKey = b.texKey;
       const tex = texKey ? this.textures.get(texKey) : null;

@@ -276,6 +276,19 @@ function pick(arr, i)
   return v === undefined ? 0 : v;
 }
 
+function teamMask(colors, index)
+{
+  if (!colors || colors[index] === undefined)
+  {
+    return 0;
+  }
+  const packed = colors[index] >>> 0;
+  const r = packed & 0xff;
+  const g = (packed >>> 8) & 0xff;
+  const b = (packed >>> 16) & 0xff;
+  return r === g && g === b ? 0 : 1;
+}
+
 export function buildBatches(model)
 {
   const batches = [];
@@ -297,6 +310,7 @@ export function buildBatches(model)
           nodeIndex: -1,
           tex: b,
           diffuse: bk ? bk.diffuse : [1, 1, 1, 1],
+            teamMask: [],
         });
       }
       const batch = batches[slots[b]];
@@ -312,6 +326,7 @@ export function buildBatches(model)
           pick(model.uvs, ui * 2), pick(model.uvs, ui * 2 + 1)
         );
         batch.skin.push(vi < model.weights.length ? model.weights[vi] : null);
+        batch.teamMask.push(teamMask(model.colors, vi));
       }
     }
   }
@@ -321,7 +336,7 @@ export function buildBatches(model)
     const world = matMul(node.matrix, parentWorld);
     if (node.verts && node.indices && node.indices.length)
     {
-      const b = { rest: [], skin: null, nodeIndex: node.index, tex: -1, diffuse: [1, 1, 1, 1] };
+      const b = { rest: [], skin: null, nodeIndex: node.index, tex: -1, diffuse: [1, 1, 1, 1], teamMask: [] };
       for (let i = 0; i + 2 < node.indices.length; i += 3)
       {
         for (let k = 0; k < 3; k++)
@@ -332,6 +347,7 @@ export function buildBatches(model)
             pick(node.norms, vi * 3), pick(node.norms, vi * 3 + 1), pick(node.norms, vi * 3 + 2),
             pick(node.uvs, vi * 2), pick(node.uvs, vi * 2 + 1)
           );
+          b.teamMask.push(teamMask(node.colors, vi));
         }
       }
       batches.push(b);
@@ -360,6 +376,7 @@ export function skinBatches(model, batches, mats)
     const pos = new Float32Array(n * 3);
     const nrm = new Float32Array(n * 3);
     const uv = new Float32Array(n * 2);
+    const team = new Float32Array(n);
 
     for (let i = 0; i < n; i++)
     {
@@ -443,9 +460,10 @@ export function skinBatches(model, batches, mats)
       nrm[i * 3 + 2] = tz;
       uv[i * 2] = b.rest[i * 8 + 6];
       uv[i * 2 + 1] = b.rest[i * 8 + 7];
+      team[i] = b.teamMask?.[i] ?? 0;
     }
 
-    out.push({ pos, nrm, uv, tex: b.tex, diffuse: b.diffuse });
+    out.push({ pos, nrm, uv, teamMask: team, tex: b.tex, diffuse: b.diffuse });
   }
   return out;
 }

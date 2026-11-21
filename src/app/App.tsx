@@ -4,6 +4,11 @@ import type { AnimationCycle, Model } from "../domain/model";
 import type { DecodedImage } from "../domain/formats";
 import { ingestFiles, firstModel, loadStatus } from "../application/ingestion";
 import { advanceAnimationFrame } from "../application/animation";
+import {
+  TEAM_COLOR_PRESETS,
+  normalizeTeamColor,
+  type TeamColor,
+} from "../rendering/teamColor";
 import type { LoadedModel } from "../application/ingestion";
 import { decodeImage, packExtract } from "../formats/reference";
 import {
@@ -15,7 +20,13 @@ import {
 } from "../rendering/reference";
 import { ModelTree } from "../ui/models/ModelTree";
 
-type RenderOptions = { wire: boolean; textured: boolean; light: boolean };
+type RenderOptions = {
+  wire: boolean;
+  textured: boolean;
+  light: boolean;
+  teamColor: TeamColor | null;
+  teamFallback: boolean;
+};
 type LogLevel = "info" | "warn" | "error";
 type LogEntry = { time: string; level: LogLevel; message: string };
 type TexturePreview = { name: string; image: DecodedImage };
@@ -110,6 +121,7 @@ context.putImageData(imageData, 0, 0);
   const [selectedPath, setSelectedPath] = useState("");
   const [status, setStatus] = useState("");
   const [textureHint, setTextureHint] = useState("textures: none");
+  const [teamPreset, setTeamPreset] = useState("Off");
   const [cycleIndex, setCycleIndex] = useState(0);
   const [frame, setFrame] = useState(0);
   const [reducedMotion] = useState(
@@ -137,9 +149,17 @@ context.putImageData(imageData, 0, 0);
         wire: Boolean(saved.wire),
         textured: saved.textured !== false,
         light: saved.light !== false,
+        teamColor: null,
+        teamFallback: false,
       };
     } catch {
-      return { wire: false, textured: true, light: true };
+      return {
+        wire: false,
+        textured: true,
+        light: true,
+        teamColor: null,
+        teamFallback: false,
+      };
     }
   });
   const frameRef = useRef(frame);
@@ -154,8 +174,20 @@ context.putImageData(imageData, 0, 0);
     speedRef.current = speed;
     optionsRef.current = options;
   }, [cycleIndex, frame, options, playing, speed]);
-  const toggle = (key: keyof RenderOptions) =>
+  const toggle = (key: "wire" | "textured" | "light") =>
     setOptions((current) => ({ ...current, [key]: !current[key] }));
+  const applyTeamColor = (value: string) => {
+    setTeamPreset(value);
+    setOptions((current) => ({
+      ...current,
+      teamColor:
+        value === "Off"
+          ? null
+          : TEAM_COLOR_PRESETS[value as keyof typeof TEAM_COLOR_PRESETS] ??
+            normalizeTeamColor(value),
+teamFallback: value === "Off" ? false : current.teamFallback,
+    }));
+  };
   const resetCamera = () => {
     const camera = cameraRef.current;
     camera.yaw = 0.7;
@@ -695,6 +727,39 @@ const cycle = model?.anims[cycleIndex];
             <span className="sr-only">Lighting</span>
           </button>
         </div>
+      <div className="team-color-control">
+        <label htmlFor="team-color-select">Team color</label>
+        <select
+          id="team-color-select"
+          value={teamPreset}
+          onChange={(event) => applyTeamColor(event.target.value)}
+        >
+          <option>Off</option>
+          {Object.keys(TEAM_COLOR_PRESETS).map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+          <option value="#808080">Custom gray</option>
+        </select>
+        <input
+          aria-label="Custom team color"
+          type="color"
+          value={teamPreset.startsWith("#") ? teamPreset : "#0d8800"}
+          onChange={(event) => applyTeamColor(event.target.value)}
+        />
+        <label className="team-color-fallback">
+          <input
+            type="checkbox"
+            checked={options.teamFallback}
+            onChange={(event) =>
+              setOptions((current) => ({
+                ...current,
+                teamFallback: event.target.checked,
+              }))
+            }
+          />
+          Tint all surfaces if no mask is present
+        </label>
+      </div>
         <h2>Playback controls</h2>
         <div className="control-row">
           <button

@@ -81,6 +81,31 @@ test('keeps the shell usable at a narrow viewport', async ({ page }) => {
   await page.screenshot({ path: path.resolve('artifacts/screenshots/model-viewer-mobile-shell.png'), fullPage: true });
 });
 
+test('applies selectable team colors without changing the viewer layout', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles([
+    'F:/Projects/SargesUnpacker/game-extracted/base/army_minesweeper.god',
+    'F:/Projects/SargesUnpacker/game-extracted/base/army_grunt.tga',
+    'F:/Projects/SargesUnpacker/game-extracted/base/army_gear.tga',
+    'F:/Projects/SargesUnpacker/game-extracted/base/army_flamethrower.tga',
+  ]);
+  const teamColor = page.locator('#team-color-select');
+  await expect(teamColor).toHaveValue('Off');
+  await teamColor.selectOption('Green');
+  await expect(teamColor).toHaveValue('Green');
+  await page.getByLabel('Tint all surfaces if no mask is present').check();
+  await expect(page.getByLabel('Tint all surfaces if no mask is present')).toBeChecked();
+  fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/team-color-green.png'), fullPage: true });
+  await teamColor.selectOption('Tan');
+  await expect(teamColor).toHaveValue('Tan');
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/team-color-tan.png'), fullPage: true });
+  await teamColor.selectOption('Off');
+  await expect(teamColor).toHaveValue('Off');
+  await expect(page.getByLabel('Tint all surfaces if no mask is present')).not.toBeChecked();
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/team-color-neutral.png'), fullPage: true });
+});
+
 test('opens themed help and console modals from Orders', async ({ page }) => {
 await page.goto('/');
 await page.getByRole('button', { name: 'Help' }).click();
@@ -175,7 +200,8 @@ test('ingests a GOD model through the drag-and-drop path', async ({ page }) => {
   await expect(page.getByText('LINK ESTABLISHED')).toBeVisible();
   await expect(page.getByText('1 ASSETS LOADED')).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
-  await expect(page.locator('#status')).toContainText('loaded army_riff.god');
+  await page.getByRole('button', { name: 'Console' }).click();
+  await expect(page.getByRole('dialog', { name: 'System console' })).toContainText('loaded army_riff.god');
 });
 
 test('persists view settings across reloads', async ({ page }) => {
