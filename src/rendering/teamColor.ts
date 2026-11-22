@@ -34,3 +34,14 @@ export function classifyTeamColorMask(packedColor: number): 0 | 1 {
 export function classifyMaterialTeamColor(flag: number): 0 | 1 {
   return flag === 0 ? 0 : 1;
 }
+
+export function applyTeamColorToTexture(
+  texture: readonly [number, number, number],
+  teamColor: TeamColor,
+): [number, number, number] {
+  return [
+    texture[0] * teamColor[0],
+    texture[1] * teamColor[1],
+    texture[2] * teamColor[2],
+  ];
+}

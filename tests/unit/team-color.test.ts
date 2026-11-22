@@ -3,6 +3,7 @@ import {
   TEAM_COLOR_PRESETS,
   classifyTeamColorMask,
   classifyMaterialTeamColor,
+  applyTeamColorToTexture,
   normalizeTeamColor,
 } from "../../src/rendering/teamColor";
 
@@ -31,5 +32,11 @@ describe("team color settings", () => {
     expect(classifyMaterialTeamColor(0)).toBe(0);
     expect(classifyMaterialTeamColor(1)).toBe(1);
     expect(classifyMaterialTeamColor(0xffffffff)).toBe(1);
+  });
+  it("multiplies the original texture channels by the selected team color", () => {
+    const tinted = applyTeamColorToTexture([0.5, 0.25, 0.75], [0.4, 0.6, 0.2]);
+    expect(tinted[0]).toBeCloseTo(0.2);
+    expect(tinted[1]).toBeCloseTo(0.15);
+    expect(tinted[2]).toBeCloseTo(0.15);
   });
 });

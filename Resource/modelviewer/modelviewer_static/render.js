@@ -40,8 +40,8 @@ void main()
   float teamMask = max(vTeamMask, uTeamFallback);
   if (teamMask > 0.0)
   {
-    float luminance = dot(base, vec3(0.299, 0.587, 0.114));
-    base = mix(base, luminance * uTeamColor, min(teamMask, 1.0));
+    vec3 tinted = base * uTeamColor;
+    base = mix(base, tinted, min(teamMask, 1.0));
   }
   if (uWire > 0.5)
   {
