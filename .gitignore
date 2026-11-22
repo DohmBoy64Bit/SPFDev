@@ -1,7 +1,47 @@
+# Dependencies and package-manager output
 node_modules/
+.npm/
+.pnpm-store/
+
+# Vite and test output
 dist/
+.vercel/
+coverage/
 playwright-report/
 test-results/
-coverage/
+*.tsbuildinfo
 
-.vercel
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Generated artifacts and local exports
+artifacts/exports/
+artifacts/*.log
+
+# Editor and operating-system files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# AI/agent tool state and generated prompt context
+.agents/
+.codex/
+.claude/
+.cursor/
+.windsurf/
+.aider*
+.continue/
+.roo/
+.serena/
+.superpowers/
+*.prompt.md
+*_prompt.md
+prompt-cache/
+agent-workspace/

@@ -4,6 +4,7 @@ import type { AnimationCycle, Model } from "../domain/model";
 import type { DecodedImage } from "../domain/formats";
 import { ingestFiles, firstModel, loadStatus } from "../application/ingestion";
 import { advanceAnimationFrame } from "../application/animation";
+import { downloadArtifact, exportModel, type ExportFormat } from "../application/export";
 import {
   TEAM_COLOR_PRESETS,
   normalizeTeamColor,
@@ -123,6 +124,7 @@ context.putImageData(imageData, 0, 0);
   const [textureHint, setTextureHint] = useState("textures: none");
   const [teamPreset, setTeamPreset] = useState("Off");
 const [teamColorOpen, setTeamColorOpen] = useState(false);
+const [exportOpen, setExportOpen] = useState(false);
   const [cycleIndex, setCycleIndex] = useState(0);
   const [frame, setFrame] = useState(0);
   const [reducedMotion] = useState(
@@ -177,6 +179,18 @@ const [teamColorOpen, setTeamColorOpen] = useState(false);
   }, [cycleIndex, frame, options, playing, speed]);
   const toggle = (key: "wire" | "textured" | "light") =>
     setOptions((current) => ({ ...current, [key]: !current[key] }));
+  const handleExport = (format: ExportFormat) => {
+    if (!modelRef.current) return;
+    try {
+      const artifact = exportModel(modelRef.current, texturesRef.current, format);
+      downloadArtifact(artifact);
+      reportStatus(`exported ${artifact.filename}`);
+      for (const warning of artifact.warnings) logEvent(warning, "warn");
+      setExportOpen(false);
+    } catch (error) {
+      reportStatus(`export failed: ${error instanceof Error ? error.message : "unknown error"}`, "error");
+    }
+  };
   const applyTeamColor = (value: string) => {
     setTeamPreset(value);
     setOptions((current) => ({
@@ -683,6 +697,15 @@ const hasAnimations = Boolean(model?.anims.length);
             </svg>
           </button>
         </div>
+<div className="export-control">
+<button className="button--icon export-control__button" type="button" title="Export model" aria-label="Export model" aria-expanded={exportOpen} disabled={!model} onClick={() => setExportOpen((open) => !open)}>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+</button>
+{exportOpen && model && <div className="export-control__menu" role="menu" aria-label="Export format">
+<button type="button" role="menuitem" onClick={() => handleExport("glb")}>GLB / Blender</button>
+<button type="button" role="menuitem" onClick={() => handleExport("obj")}>OBJ + textures</button>
+</div>}
+</div>
         <h2>View controls</h2>
         <div className="control-row">
           <button

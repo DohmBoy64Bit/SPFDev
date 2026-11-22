@@ -28,6 +28,18 @@ test('loads a real GOD model and exposes the parity shell', async ({ page }) => 
   await expect(page.getByText('1 ASSETS LOADED')).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toBeVisible();
   await expect(page.getByRole('treeitem', { name: 'army_riff.god' })).toHaveCSS('cursor', 'pointer');
+  const exportButton = page.getByRole('button', { name: 'Export model' });
+  await expect(exportButton).toBeEnabled();
+  await exportButton.click();
+  await expect(page.getByRole('menuitem', { name: 'GLB / Blender' })).toBeVisible();
+  fs.mkdirSync(path.resolve('artifacts/screenshots'), { recursive: true });
+  await page.screenshot({ path: path.resolve('artifacts/screenshots/export-control.png'), fullPage: true });
+  const download = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: 'GLB / Blender' }).click();
+  const downloadedGlb = await download;
+  expect(downloadedGlb.suggestedFilename()).toMatch(/army_riff.*\.glb$/);
+  fs.mkdirSync(path.resolve('artifacts/exports'), { recursive: true });
+  await downloadedGlb.saveAs(path.resolve('artifacts/exports/army_riff.glb'));
   await expect(page.locator('.mesh-readout')).toContainText('Verts');
   await page.getByRole('button', { name: 'Console' }).click();
   await expect(page.getByRole('dialog', { name: 'System console' })).toContainText('loaded army_riff.god');
