@@ -59,7 +59,7 @@ export function createGlb(model: Model, textureLookup: ReadonlyMap<string, { nam
     asset: { version: '2.0', generator: "Sarge's Plastic Forge" },
     scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: model.name || 'model' }],
     meshes: [{ name: model.name || 'model', primitives }],
-    materials: prepared.materials.map((material, index) => ({ name: material.name, pbrMetallicRoughness: { baseColorFactor: material.diffuse, metallicFactor: 0, roughnessFactor: 0.85, ...(textureByMaterial[index] !== undefined ? { baseColorTexture: textures[textureByMaterial[index]] } : {}) }, extras: { teamColor: material.teamColor, textureKey: material.textureKey } })),
+    materials: prepared.materials.map((material, index) => ({ name: material.name, pbrMetallicRoughness: { baseColorFactor: material.diffuse, metallicFactor: 0, roughnessFactor: 0.85, ...(textureByMaterial[index] !== undefined ? { baseColorTexture: { index: textureByMaterial[index] } } : {}) }, extras: { teamColor: material.teamColor, textureKey: material.textureKey } })),
     images, textures,
     accessors, bufferViews, buffers: [{ byteLength: binLength }],
   };

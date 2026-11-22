@@ -39,7 +39,7 @@ test('loads a real GOD model and exposes the parity shell', async ({ page }) => 
   const downloadedGlb = await download;
   expect(downloadedGlb.suggestedFilename()).toMatch(/army_riff.*\.glb$/);
   fs.mkdirSync(path.resolve('artifacts/exports'), { recursive: true });
-  await downloadedGlb.saveAs(path.resolve('artifacts/exports/army_riff.glb'));
+  await downloadedGlb.saveAs(path.resolve('artifacts/exports/army_riff-fixed.glb'));
   await expect(page.locator('.mesh-readout')).toContainText('Verts');
   await page.getByRole('button', { name: 'Console' }).click();
   await expect(page.getByRole('dialog', { name: 'System console' })).toContainText('loaded army_riff.god');

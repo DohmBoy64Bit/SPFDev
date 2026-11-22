@@ -36,5 +36,6 @@ describe('GLB export', () => {
     const json = JSON.parse(new TextDecoder().decode(artifact.bytes.slice(20, 20 + jsonLength)));
     expect(json.images.length).toBeGreaterThan(0);
     expect(json.images[0].mimeType).toBe('image/png');
+    expect(json.materials.some((material: { pbrMetallicRoughness: { baseColorTexture?: { index: number } } }) => material.pbrMetallicRoughness.baseColorTexture?.index !== undefined)).toBe(true);
   });
 });
