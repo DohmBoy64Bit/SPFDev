@@ -216,7 +216,7 @@ teamFallback: value === "Off" ? false : current.teamFallback,
     setSelectedPath(selected.path);
     setCycleIndex(0);
     setFrame(0);
-    setPlaying(!reducedMotion);
+setPlaying(!reducedMotion && parsed.anims.length > 0);
     const uploadedTextures = new Set<string>();
     for (const bucket of parsed.buckys) {
       if (!bucket.tex0 || !rendererRef.current) continue;
@@ -508,6 +508,7 @@ teamFallback: value === "Off" ? false : current.teamFallback,
           toggle("light");
           break;
         case " ":
+if (!modelRef.current?.anims.length) break;
           setPlaying((value) => !value);
           event.preventDefault();
           break;
@@ -581,6 +582,7 @@ setTexturePan({ x: 0, y: 0 });
 }
 };
 const cycle = model?.anims[cycleIndex];
+const hasAnimations = Boolean(model?.anims.length);
   return (
     <main
       className={`app-shell${assetsLoaded ? " app-shell--assets-loaded" : ""}`}
@@ -733,6 +735,7 @@ const cycle = model?.anims[cycleIndex];
 className="toggle toggle--icon"
 type="button"
 aria-expanded={teamColorOpen}
+aria-pressed={teamColorOpen}
 aria-controls="team-color-panel"
 title="Team Color"
 aria-label="Team Color"
@@ -788,6 +791,7 @@ onClick={() => setTeamColorOpen((open) => !open)}
             className="toggle toggle--icon"
             type="button"
             aria-pressed={playing}
+disabled={!hasAnimations}
             title={playing ? "Pause" : "Play"}
             onClick={() => setPlaying((value) => !value)}
           >
@@ -808,6 +812,7 @@ onClick={() => setTeamColorOpen((open) => !open)}
           <button
             className="button--icon"
             type="button"
+disabled={!hasAnimations}
             title={`Playback speed ${speed}x`}
             onClick={() =>
               setSpeed(
@@ -1229,6 +1234,7 @@ onClick={() => setTeamColorOpen((open) => !open)}
         <input
           aria-label="Animation timeline"
           type="range"
+disabled={!hasAnimations}
           min="0"
           max={cycle?.maxFrame ?? 0}
           step="0.01"

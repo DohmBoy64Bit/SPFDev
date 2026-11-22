@@ -91,9 +91,11 @@ test('applies selectable team colors without changing the viewer layout', async 
   ]);
   const teamColorToggle = page.getByRole('button', { name: 'Team Color' });
   await expect(teamColorToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(teamColorToggle).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#team-color-select')).toBeHidden();
   await teamColorToggle.click();
   await expect(teamColorToggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(teamColorToggle).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#team-color-select')).toBeVisible();
   const teamColor = page.locator('#team-color-select');
   await expect(teamColor).toHaveValue('Off');
@@ -110,6 +112,15 @@ test('applies selectable team colors without changing the viewer layout', async 
   await expect(teamColor).toHaveValue('Off');
   await expect(page.getByLabel('Tint all surfaces if no mask is present')).not.toBeChecked();
   await page.screenshot({ path: path.resolve('artifacts/screenshots/team-color-neutral.png'), fullPage: true });
+});
+
+test('disables playback controls for models without animations', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/prop_doll/prop_doll-sitting.god'));
+  await expect(page.getByRole('button', { name: 'Play / Pause' })).toBeDisabled();
+  await expect(page.locator('button[title^="Playback speed"]')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Reset view' })).toBeEnabled();
+  await expect(page.getByLabel('Animation timeline')).toBeDisabled();
 });
 
 test('opens themed help and console modals from Orders', async ({ page }) => {
@@ -214,6 +225,8 @@ test('persists view settings across reloads', async ({ page }) => {
   await page.goto('/');
   const wireframe = page.getByRole('button', { name: 'Wireframe' });
   await wireframe.click();
+  await page.locator('#file-input').setInputFiles(path.resolve('Resource/Models/army_riff/army_riff.god'));
+  await expect(page.getByText('LINK ESTABLISHED')).toBeVisible();
   await page.getByRole('button', { name: '1x' }).click();
   await expect(page.getByRole('button', { name: '2x' })).toBeVisible();
   await page.reload();
