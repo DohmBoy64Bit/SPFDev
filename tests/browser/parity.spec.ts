@@ -89,6 +89,12 @@ test('applies selectable team colors without changing the viewer layout', async 
     'F:/Projects/SargesUnpacker/game-extracted/base/army_gear.tga',
     'F:/Projects/SargesUnpacker/game-extracted/base/army_flamethrower.tga',
   ]);
+  const teamColorToggle = page.getByRole('button', { name: 'Team Color' });
+  await expect(teamColorToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#team-color-select')).toBeHidden();
+  await teamColorToggle.click();
+  await expect(teamColorToggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#team-color-select')).toBeVisible();
   const teamColor = page.locator('#team-color-select');
   await expect(teamColor).toHaveValue('Off');
   await teamColor.selectOption('Green');

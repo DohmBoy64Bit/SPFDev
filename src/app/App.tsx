@@ -122,6 +122,7 @@ context.putImageData(imageData, 0, 0);
   const [status, setStatus] = useState("");
   const [textureHint, setTextureHint] = useState("textures: none");
   const [teamPreset, setTeamPreset] = useState("Off");
+const [teamColorOpen, setTeamColorOpen] = useState(false);
   const [cycleIndex, setCycleIndex] = useState(0);
   const [frame, setFrame] = useState(0);
   const [reducedMotion] = useState(
@@ -727,7 +728,27 @@ const cycle = model?.anims[cycleIndex];
             <span className="sr-only">Lighting</span>
           </button>
         </div>
-      <div className="team-color-control">
+<div className="control-row">
+<button
+className="toggle toggle--icon"
+type="button"
+aria-expanded={teamColorOpen}
+aria-controls="team-color-panel"
+title="Team Color"
+aria-label="Team Color"
+onClick={() => setTeamColorOpen((open) => !open)}
+>
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 22a10 10 0 1 1 10-10c0 1.1-.9 2-2 2h-1.5a1.5 1.5 0 0 0 0 3H20a2 2 0 0 1 2 2 3 3 0 0 1-3 3Z" />
+<circle cx="7.5" cy="10.5" r="1" />
+<circle cx="10.5" cy="6.5" r="1" />
+<circle cx="15.5" cy="6.5" r="1" />
+</svg>
+<span className="sr-only">Team Color</span>
+</button>
+</div>
+{teamColorOpen && (
+<div id="team-color-panel" className="team-color-control">
         <label htmlFor="team-color-select">Team color</label>
         <select
           id="team-color-select"
@@ -759,7 +780,8 @@ const cycle = model?.anims[cycleIndex];
           />
           Tint all surfaces if no mask is present
         </label>
-      </div>
+</div>
+)}
         <h2>Playback controls</h2>
         <div className="control-row">
           <button
