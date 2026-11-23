@@ -1,5 +1,5 @@
 import type { Model } from '../domain/model';
-import type { PreparedExport } from './types';
+import type { ExportOptions, PreparedExport } from './types';
 
 function value(array: Float32Array | null, index: number): number {
   return array?.[index] ?? 0;
@@ -11,6 +11,7 @@ function textureStem(name: string): string {
 export function prepareExport(
   model: Model,
   textureLookup: ReadonlyMap<string, { name: string; bytes: Uint8Array }>,
+  options: ExportOptions = {},
 ): PreparedExport {
   const positions: number[] = [];
   const normals: number[] = [];
@@ -22,13 +23,19 @@ export function prepareExport(
     const textureKey = textureStem(bucket.tex0);
     const texture = textureLookup.get(textureKey) ?? textureLookup.get(bucket.tex0);
     if (textureKey && !texture) warnings.push(`missing texture: ${textureKey}`);
+    const teamColor = options.teamColor;
+    const applyTint = options.applyTeamColor && teamColor && (bucket.teamColor || options.tintAllSurfaces);
+    const diffuse: [number, number, number, number] = applyTint
+      ? [teamColor[0], teamColor[1], teamColor[2], bucket.diffuse[3]]
+      : bucket.diffuse;
     return {
       name: bucket.matName || `material-${index + 1}`,
       textureKey,
       textureName: texture?.name,
       textureBytes: texture?.bytes,
-      diffuse: bucket.diffuse,
+      diffuse,
       teamColor: bucket.teamColor,
+      teamColorApplied: Boolean(applyTint),
     };
   });
 

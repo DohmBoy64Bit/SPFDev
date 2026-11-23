@@ -182,7 +182,11 @@ const [exportOpen, setExportOpen] = useState(false);
   const handleExport = (format: ExportFormat) => {
     if (!modelRef.current) return;
     try {
-      const artifact = exportModel(modelRef.current, texturesRef.current, format);
+      const artifact = exportModel(modelRef.current, texturesRef.current, format, {
+        applyTeamColor: Boolean(options.teamColor),
+        teamColor: options.teamColor,
+        tintAllSurfaces: options.teamFallback,
+      });
       downloadArtifact(artifact);
       reportStatus(`exported ${artifact.filename}`);
       for (const warning of artifact.warnings) logEvent(warning, "warn");

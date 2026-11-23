@@ -22,6 +22,10 @@ test('exports representative textured models to GLB and OBJ bundles', async ({ p
   await page.goto('/');
   await page.locator('#file-input').setInputFiles([...models, ...filesWith(base, ['.tga', '.bmp'])]);
   await expect(page.getByText(/LINK ESTABLISHED/)).toBeVisible();
+  await page.getByRole('button', { name: 'Team Color' }).click();
+  await page.locator('#team-color-select').selectOption({ label: 'Green' });
+  await expect(page.locator('#team-color-select')).toHaveValue('Green');
+  await page.waitForTimeout(100);
   fs.mkdirSync(path.resolve('artifacts/exports/parity'), { recursive: true });
   for (const name of modelNames) {
     await page.getByRole('treeitem', { name }).click();

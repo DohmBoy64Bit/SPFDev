@@ -38,4 +38,11 @@ describe('GLB export', () => {
     expect(json.images[0].mimeType).toBe('image/png');
     expect(json.materials.some((material: { pbrMetallicRoughness: { baseColorTexture?: { index: number } } }) => material.pbrMetallicRoughness.baseColorTexture?.index !== undefined)).toBe(true);
   });
+
+  it('writes the selected team color into the exported material factor', () => {
+    const artifact = createGlb(model(), new Map(), { applyTeamColor: true, teamColor: [0.1, 0.8, 0.2] });
+    const jsonLength = new DataView(artifact.bytes.buffer, artifact.bytes.byteOffset, artifact.bytes.byteLength).getUint32(12, true);
+    const json = JSON.parse(new TextDecoder().decode(artifact.bytes.slice(20, 20 + jsonLength)));
+    expect(json.materials[0].pbrMetallicRoughness.baseColorFactor).toEqual([0.1, 0.8, 0.2, 1]);
+  });
 });

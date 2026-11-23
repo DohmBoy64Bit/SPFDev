@@ -5,6 +5,7 @@ export interface ExportMaterial {
   textureBytes?: Uint8Array;
   diffuse: [number, number, number, number];
   teamColor: boolean;
+  teamColorApplied: boolean;
 }
 
 export interface PreparedExport {
@@ -15,6 +16,12 @@ export interface PreparedExport {
   materialIndices: Uint16Array;
   materials: ExportMaterial[];
   warnings: string[];
+}
+
+export interface ExportOptions {
+  applyTeamColor?: boolean;
+  teamColor?: readonly [number, number, number] | null;
+  tintAllSurfaces?: boolean;
 }
 
 export interface ExportArtifact {

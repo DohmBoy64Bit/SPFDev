@@ -1,13 +1,13 @@
 import type { Model } from '../domain/model';
 import { createGlb } from '../export/glb';
 import { createObjBundle } from '../export/obj';
-import type { ExportArtifact } from '../export/types';
+import type { ExportArtifact, ExportOptions } from '../export/types';
 
 export type ExportFormat = 'glb' | 'obj';
 
-export function exportModel(model: Model, textures: ReadonlyMap<string, { name: string; bytes: Uint8Array }>, format: ExportFormat): ExportArtifact {
-  if (format === 'glb') return createGlb(model, textures);
-  if (format === 'obj') return createObjBundle(model, textures);
+export function exportModel(model: Model, textures: ReadonlyMap<string, { name: string; bytes: Uint8Array }>, format: ExportFormat, options: ExportOptions = {}): ExportArtifact {
+if (format === 'glb') return createGlb(model, textures, options);
+if (format === 'obj') return createObjBundle(model, textures, options);
   throw new Error(`unsupported export format: ${format satisfies never}`);
 }
 

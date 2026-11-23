@@ -32,4 +32,10 @@ describe('model export preparation', () => {
     expect(result.materials).toHaveLength(1);
     expect(result.warnings).toContain('missing texture: metal');
   });
+
+  it('applies an explicitly requested team color only to team-color materials', () => {
+    const result = prepareExport(fixture(), new Map(), { applyTeamColor: true, teamColor: [0.1, 0.8, 0.2] });
+    expect(result.materials[0].diffuse).toEqual([0.1, 0.8, 0.2, 1]);
+    expect(result.materials[0].teamColorApplied).toBe(true);
+  });
 });

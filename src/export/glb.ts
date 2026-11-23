@@ -1,18 +1,11 @@
 import type { Model } from '../domain/model';
 import { prepareExport } from './geometry';
-import type { ExportArtifact } from './types';
+import type { ExportArtifact, ExportOptions } from './types';
 import { decodeImage } from '../formats/reference';
+import { encodePng } from './png';
 
 const encoder = new TextEncoder();
 const align4 = (value: number) => (value + 3) & ~3;
-function crc32(bytes: Uint8Array): number { let c = 0xffffffff; for (const byte of bytes) { c ^= byte; for (let i = 0; i < 8; i += 1) c = (c & 1) ? 0xedb88320 ^ (c >>> 1) : c >>> 1; } return (c ^ 0xffffffff) >>> 0; }
-function pngChunk(name: string, data: Uint8Array): Uint8Array { const type = encoder.encode(name), out = new Uint8Array(12 + data.length), view = new DataView(out.buffer); view.setUint32(0, data.length); out.set(type, 4); out.set(data, 8); view.setUint32(8 + data.length, crc32(out.slice(4, 8 + data.length))); return out; }
-function encodePng(width: number, height: number, rgba: Uint8Array): Uint8Array {
-  const scan = new Uint8Array(height * (width * 4 + 1)); for (let y = 0; y < height; y += 1) { scan[y * (width * 4 + 1)] = 0; scan.set(rgba.slice(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1); }
-  const deflate: number[] = [0x78, 0x01]; let offset = 0; while (offset < scan.length) { const size = Math.min(65535, scan.length - offset); const final = offset + size >= scan.length; deflate.push(final ? 1 : 0, size & 255, size >>> 8, (~size) & 255, (~size >>> 8) & 255); for (let index = offset; index < offset + size; index += 1) deflate.push(scan[index]); offset += size; }
-  let a = 1, b = 0; for (const byte of scan) { a = (a + byte) % 65521; b = (b + a) % 65521; } deflate.push((b >>> 8) & 255, b & 255, (a >>> 8) & 255, a & 255);
-  const signature = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]); const header = new Uint8Array(13); const hv = new DataView(header.buffer); hv.setUint32(0, width); hv.setUint32(4, height); header[8] = 8; header[9] = 6; const idat = new Uint8Array(deflate); const result = new Uint8Array(signature.length + 25 + 12 + idat.length + 12); let cursor = 0; result.set(signature, cursor); cursor += signature.length; result.set(pngChunk('IHDR', header), cursor); cursor += 25; result.set(pngChunk('IDAT', idat), cursor); cursor += 12 + idat.length; result.set(pngChunk('IEND', new Uint8Array()), cursor); return result;
-}
 
 function minMax(values: Float32Array, stride: number): { min: number[]; max: number[] } {
   const min = Array.from({ length: stride }, () => Infinity);
@@ -23,8 +16,8 @@ function minMax(values: Float32Array, stride: number): { min: number[]; max: num
   return { min, max };
 }
 
-export function createGlb(model: Model, textureLookup: ReadonlyMap<string, { name: string; bytes: Uint8Array }>): ExportArtifact {
-  const prepared = prepareExport(model, textureLookup);
+export function createGlb(model: Model, textureLookup: ReadonlyMap<string, { name: string; bytes: Uint8Array }>, options: ExportOptions = {}): ExportArtifact {
+  const prepared = prepareExport(model, textureLookup, options);
   const chunks: Uint8Array[] = [];
   let binLength = 0;
   const bufferViews: Array<Record<string, number>> = [];
