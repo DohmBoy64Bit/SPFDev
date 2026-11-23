@@ -1142,6 +1142,13 @@ disabled={!hasAnimations}
                   </li>
                   <li>Invalid files and exact paths appear in Console.</li>
                 </ul>
+<h3>Exporting assets</h3>
+<ul className="help-list">
+<li>Open the <strong>Export</strong> control after loading a model.</li>
+<li>Choose <strong>GLB</strong> for a Blender-ready file with original textures, or <strong>OBJ</strong> for a mesh, MTL, and texture bundle.</li>
+<li>Enable <strong>Include selected team color</strong> to export the active team-color choice.</li>
+<li>Enable <strong>Tint all surfaces</strong> when the model does not expose a team-color mask.</li>
+</ul>
               </div>
             ) : (
               <div className="field-modal__content">
