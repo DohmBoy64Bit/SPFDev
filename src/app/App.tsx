@@ -791,7 +791,9 @@ onClick={() => setTeamColorOpen((open) => !open)}
           ))}
           <option value="#808080">Custom gray</option>
         </select>
-        <input
+<label className="team-color-custom-label" htmlFor="custom-team-color">Custom Color</label>
+<input
+id="custom-team-color"
           aria-label="Custom team color"
           type="color"
           value={teamPreset.startsWith("#") ? teamPreset : "#0d8800"}
