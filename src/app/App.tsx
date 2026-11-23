@@ -101,7 +101,8 @@ const textureCanvasRef = useRef<HTMLCanvasElement>(null);
     logEvent(message, level);
   };
   const [openModal, setOpenModal] = useState<"help" | "console" | null>(null);
-const [exportPreview, setExportPreview] = useState<string | null>(null);
+// Temporarily disabled until WebGL frame capture is fixed.
+// const [exportPreview, setExportPreview] = useState<string | null>(null);
 const [exportFormat, setExportFormat] = useState<ExportFormat>("glb");
 const [exportTeamColor, setExportTeamColor] = useState(false);
 const [exportTeamFallback, setExportTeamFallback] = useState(false);
@@ -611,7 +612,8 @@ if (!model) return;
 setExportFormat("glb");
 setExportTeamColor(Boolean(options.teamColor));
 setExportTeamFallback(options.teamFallback);
-setExportPreview(canvasRef.current?.toDataURL("image/png") ?? null);
+// Temporarily disabled until WebGL frame capture is fixed.
+// setExportPreview(canvasRef.current?.toDataURL("image/png") ?? null);
 setExportOpen(true);
 };
 const cycle = model?.anims[cycleIndex];
@@ -1196,9 +1198,7 @@ disabled={!hasAnimations}
               </button>
             </div>
             <div className="field-modal__content export-modal__content">
-              <div className="export-modal__preview" aria-label="Model preview">
-                {exportPreview ? <img src={exportPreview} alt={`${selectedPath} preview`} /> : <span>PREVIEW SIGNAL UNAVAILABLE</span>}
-              </div>
+              {/* Model image preview temporarily disabled until WebGL frame capture is fixed. */}
               <div className="export-modal__identity">
                 <span className="field-modal__kicker">SELECTED ASSET</span>
                 <strong>{selectedPath.split(/[\\/]/).pop() || "Loaded model"}</strong>
