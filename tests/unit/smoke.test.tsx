@@ -29,6 +29,8 @@ describe('application shell', () => {
     const secondRow = screen.getByRole('treeitem', { name: 'prop_doll.god' });
     fireEvent.click(secondRow);
     expect(secondRow).toHaveClass('tree-row--selected');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Export model' }).find((button) => !button.hasAttribute('disabled'))!);
+    expect(screen.getByRole('dialog', { name: 'Export model' })).toHaveTextContent(/prop_doll\.god/i);
     fireEvent.click(screen.getAllByRole('button', { name: 'Console' })[0]);
     expect(screen.getByRole('dialog', { name: 'System console' })).toHaveTextContent(/loaded prop_doll\.god/i);
     expect(screen.getByText(/verts/i)).toBeInTheDocument();

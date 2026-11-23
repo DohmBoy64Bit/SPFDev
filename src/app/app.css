@@ -261,6 +261,27 @@ to { opacity: 1; filter: blur(0); transform: translateX(0); box-shadow: 0 4px 14
 .help-list { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: .74rem; line-height: 1.4; }
 .help-list strong { color: var(--accent-olive); font-weight: 600; }
 .texture-modal { width: min(620px, 100%); }
+.export-modal { width: min(560px, 100%); }
+.export-modal__content { display: grid; gap: 12px; }
+.export-modal__preview { display: grid; place-items: center; min-height: 140px; overflow: hidden; border: 1px solid var(--control-border); border-radius: 5px; background: #0c120d; }
+.export-modal__preview img { display: block; width: 100%; height: 140px; object-fit: contain; image-rendering: auto; }
+.export-modal__preview span { color: var(--text-muted); font-size: .65rem; letter-spacing: .12em; }
+.export-modal__identity { display: grid; gap: 3px; border-block: 1px solid #364536; padding: 9px 2px; }
+.export-modal__identity strong { overflow-wrap: anywhere; color: var(--text-plastic); font-size: .9rem; }
+.export-modal__identity > span:last-child { color: var(--text-muted); font-size: .7rem; }
+.export-modal__fieldset { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+.export-modal__fieldset legend { margin-bottom: 2px; color: var(--accent-olive); font-size: .68rem; letter-spacing: 1.2px; text-transform: uppercase; }
+.export-choice, .export-toggle { display: flex; align-items: center; gap: 9px; border: 1px solid #364536; border-radius: 5px; padding: 8px 9px; color: var(--text-secondary); background: #171f18; cursor: pointer; }
+.export-choice--selected { border-color: var(--selected-border); background: #263824; }
+.export-choice input, .export-toggle input { accent-color: var(--accent-olive); }
+.export-choice span, .export-toggle span { display: grid; gap: 2px; }
+.export-choice strong, .export-toggle strong { color: var(--text-plastic); font-size: .75rem; }
+.export-choice small, .export-toggle small { color: var(--text-muted); font-size: .66rem; }
+.export-toggle--nested { margin-left: 22px; }
+.export-modal__actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 4px; }
+.export-modal__actions button { border: 1px solid var(--control-border); border-radius: 5px; padding: 8px 12px; color: var(--text-secondary); background: var(--control-surface); cursor: pointer; }
+.export-modal__actions button:hover, .export-modal__actions button:focus-visible { border-color: var(--accent-olive); color: var(--text-plastic); background: var(--control-hover); outline: none; }
+.export-modal__download { border-color: var(--selected-border) !important; color: #f2f7e2 !important; background: var(--selected-green) !important; }
 .texture-modal__content { padding: 16px 18px 20px; }
 .texture-preview-frame { display: grid; place-items: center; min-height: 300px; overflow: hidden; border: 1px solid var(--control-border); border-radius: 5px; padding: 16px; background: repeating-conic-gradient(#172119 0 25%, #101710 0 50%) 50% / 18px 18px; cursor: grab; touch-action: none; }
 .texture-preview-frame:active { cursor: grabbing; }
@@ -286,6 +307,14 @@ to { opacity: 1; filter: blur(0); transform: translateX(0); box-shadow: 0 4px 14
 
 @media (max-width: 1100px) {
   .app-shell { grid-template-columns: 200px minmax(0, 1fr) 260px; }
+}
+
+@media (max-width: 600px) {
+  .export-modal__content { gap: 8px; padding: 12px 14px 14px; }
+  .export-modal__preview, .export-modal__preview img { min-height: 120px; height: 120px; }
+  .export-modal__identity { padding: 6px 2px; }
+  .export-choice, .export-toggle { padding: 6px 8px; }
+  .export-modal__actions { margin-top: 0; }
 }
 
 @media (pointer: coarse) {

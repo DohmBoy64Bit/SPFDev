@@ -101,6 +101,10 @@ const textureCanvasRef = useRef<HTMLCanvasElement>(null);
     logEvent(message, level);
   };
   const [openModal, setOpenModal] = useState<"help" | "console" | null>(null);
+const [exportPreview, setExportPreview] = useState<string | null>(null);
+const [exportFormat, setExportFormat] = useState<ExportFormat>("glb");
+const [exportTeamColor, setExportTeamColor] = useState(false);
+const [exportTeamFallback, setExportTeamFallback] = useState(false);
 const [texturePreview, setTexturePreview] = useState<TexturePreview | null>(null);
 const [textureZoom, setTextureZoom] = useState(1);
 const [texturePan, setTexturePan] = useState({ x: 0, y: 0 });
@@ -179,13 +183,13 @@ const [exportOpen, setExportOpen] = useState(false);
   }, [cycleIndex, frame, options, playing, speed]);
   const toggle = (key: "wire" | "textured" | "light") =>
     setOptions((current) => ({ ...current, [key]: !current[key] }));
-  const handleExport = (format: ExportFormat) => {
+const handleExport = (format: ExportFormat, includeTeamColor = Boolean(options.teamColor), tintAllSurfaces = options.teamFallback) => {
     if (!modelRef.current) return;
     try {
       const artifact = exportModel(modelRef.current, texturesRef.current, format, {
-        applyTeamColor: Boolean(options.teamColor),
-        teamColor: options.teamColor,
-        tintAllSurfaces: options.teamFallback,
+applyTeamColor: includeTeamColor,
+teamColor: includeTeamColor ? options.teamColor : null,
+tintAllSurfaces: includeTeamColor && tintAllSurfaces,
       });
       downloadArtifact(artifact);
       reportStatus(`exported ${artifact.filename}`);
@@ -313,7 +317,10 @@ setPlaying(!reducedMotion && parsed.anims.length > 0);
   }, [loadedModels.length]);
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenModal(null);
+if (event.key === "Escape") {
+setOpenModal(null);
+setExportOpen(false);
+}
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
@@ -599,6 +606,14 @@ setTextureZoom(1);
 setTexturePan({ x: 0, y: 0 });
 }
 };
+const openExportModal = () => {
+if (!model) return;
+setExportFormat("glb");
+setExportTeamColor(Boolean(options.teamColor));
+setExportTeamFallback(options.teamFallback);
+setExportPreview(canvasRef.current?.toDataURL("image/png") ?? null);
+setExportOpen(true);
+};
 const cycle = model?.anims[cycleIndex];
 const hasAnimations = Boolean(model?.anims.length);
   return (
@@ -702,13 +717,9 @@ const hasAnimations = Boolean(model?.anims.length);
           </button>
         </div>
 <div className="export-control">
-<button className="button--icon export-control__button" type="button" title="Export model" aria-label="Export model" aria-expanded={exportOpen} disabled={!model} onClick={() => setExportOpen((open) => !open)}>
+<button className="button--icon export-control__button" type="button" title="Export model" aria-label="Export model" aria-expanded={exportOpen} disabled={!model} onClick={openExportModal}>
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
 </button>
-{exportOpen && model && <div className="export-control__menu" role="menu" aria-label="Export format">
-<button type="button" role="menuitem" onClick={() => handleExport("glb")}>GLB / Blender</button>
-<button type="button" role="menuitem" onClick={() => handleExport("obj")}>OBJ + textures</button>
-</div>}
 </div>
         <h2>View controls</h2>
         <div className="control-row">
@@ -1167,6 +1178,61 @@ disabled={!hasAnimations}
                 </p>
               </div>
             )}
+          </section>
+        </div>
+      )}
+      {exportOpen && model && (
+        <div className="modal-backdrop modal-backdrop--refactored" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setExportOpen(false);
+        }}>
+          <section className="field-modal field-modal--refactored export-modal" role="dialog" aria-modal="true" aria-label="Export model">
+            <div className="field-modal__header">
+              <div>
+                <span className="field-modal__kicker">SPF / FABRICATION BAY</span>
+                <h2>Export model</h2>
+              </div>
+              <button className="button--icon field-modal__close" type="button" aria-label="Close export dialog" onClick={() => setExportOpen(false)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+            <div className="field-modal__content export-modal__content">
+              <div className="export-modal__preview" aria-label="Model preview">
+                {exportPreview ? <img src={exportPreview} alt={`${selectedPath} preview`} /> : <span>PREVIEW SIGNAL UNAVAILABLE</span>}
+              </div>
+              <div className="export-modal__identity">
+                <span className="field-modal__kicker">SELECTED ASSET</span>
+                <strong>{selectedPath.split(/[\\/]/).pop() || "Loaded model"}</strong>
+                <span>{model.buckys.length} materials · {model.anims.length} animations</span>
+              </div>
+              <fieldset className="export-modal__fieldset">
+                <legend>Export format</legend>
+                <label className={exportFormat === "glb" ? "export-choice export-choice--selected" : "export-choice"}>
+                  <input type="radio" name="export-format" value="glb" checked={exportFormat === "glb"} onChange={() => setExportFormat("glb")} />
+                  <span><strong>GLB</strong><small>Blender-ready package with original textures</small></span>
+                </label>
+                <label className={exportFormat === "obj" ? "export-choice export-choice--selected" : "export-choice"}>
+                  <input type="radio" name="export-format" value="obj" checked={exportFormat === "obj"} onChange={() => setExportFormat("obj")} />
+                  <span><strong>OBJ</strong><small>Mesh, MTL, and texture bundle</small></span>
+                </label>
+              </fieldset>
+              <fieldset className="export-modal__fieldset">
+                <legend>Team color</legend>
+                <label className="export-toggle">
+                  <input type="checkbox" checked={exportTeamColor} disabled={!options.teamColor} onChange={(event) => setExportTeamColor(event.target.checked)} />
+                  <span><strong>Include selected team color</strong><small>{options.teamColor ? `${teamPreset} selected` : "Choose a team color first"}</small></span>
+                </label>
+                {exportTeamColor && options.teamColor && (
+                  <label className="export-toggle export-toggle--nested">
+                    <input type="checkbox" checked={exportTeamFallback} onChange={(event) => setExportTeamFallback(event.target.checked)} />
+                    <span><strong>Tint all surfaces</strong><small>Use when the model has no team-color mask</small></span>
+                  </label>
+                )}
+              </fieldset>
+              <div className="export-modal__actions">
+                <button type="button" className="export-modal__cancel" onClick={() => setExportOpen(false)}>Cancel</button>
+                <button type="button" className="export-modal__download" onClick={() => handleExport(exportFormat, exportTeamColor, exportTeamFallback)}>Download {exportFormat.toUpperCase()}</button>
+              </div>
+            </div>
           </section>
         </div>
       )}
